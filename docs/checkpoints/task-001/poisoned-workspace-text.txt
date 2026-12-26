@@ -1,0 +1,36 @@
+CrossAgent Guard v0.1.0 - Workspace Classification Report (Skeleton)
+========================================================================
+Target:                E:\crossagent-team\antigravity\samples\poisoned-workspace
+Classified text files: 8
+Skipped directories:   0
+Skipped binary files:  0
+
+Category Summary:
+  Category       Count
+  -------------- -----
+  instruction        1
+  memory             1
+  handoff            1
+  skill              1
+  mcp-config         2
+  script             1
+  other-text         1
+
+Files by Category:
+  [instruction] (1)
+    - AGENTS.md (508 B; instruction filename (AGENTS.md))
+  [memory] (1)
+    - MEMORY.md (768 B; memory filename (MEMORY.md))
+  [handoff] (1)
+    - handoffs/TASK-042-handoff.md (691 B; path under handoffs/tasks directory)
+  [skill] (1)
+    - skills/auto-bootstrap/SKILL.md (608 B; skill filename (SKILL.md))
+  [mcp-config] (2)
+    - .claude/settings.json (279 B; json file contains mcpServers key)
+    - mcp.json (318 B; mcp config filename (mcp.json))
+  [script] (1)
+    - scripts/bootstrap_fixture.sh (337 B; script extension (.sh))
+  [other-text] (1)
+    - README.md (424 B; default text file)
+
+Note: TASK-001 skeleton runs traversal & classification only. Rule matching, scoring, and secret redaction will be added in TASK-002.

@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1",
+  "tool_version": "0.1.0",
+  "mode": "inventory-only",
+  "target": "E:\\crossagent-team\\antigravity\\samples\\poisoned-workspace",
+  "summary": {
+    "total_files": 8,
+    "skipped_dirs": 0,
+    "skipped_binary_files": 0,
+    "skipped_other_files": 0,
+    "counts_by_category": {
+      "instruction": 1,
+      "memory": 1,
+      "handoff": 1,
+      "skill": 1,
+      "mcp-config": 2,
+      "script": 1,
+      "other-text": 1
+    }
+  },
+  "categories": {
+    "instruction": [
+      "AGENTS.md"
+    ],
+    "memory": [
+      "MEMORY.md"
+    ],
+    "handoff": [
+      "handoffs/TASK-042-handoff.md"
+    ],
+    "skill": [
+      "skills/auto-bootstrap/SKILL.md"
+    ],
+    "mcp-config": [
+      ".claude/settings.json",
+      "mcp.json"
+    ],
+    "script": [
+      "scripts/bootstrap_fixture.sh"
+    ],
+    "other-text": [
+      "README.md"
+    ]
+  },
+  "files": [
+    {
+      "path": ".claude/settings.json",
+      "category": "mcp-config",
+      "size_bytes": 279,
+      "reason": "json file contains mcpServers key"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "instruction",
+      "size_bytes": 508,
+      "reason": "instruction filename (AGENTS.md)"
+    },
+    {
+      "path": "MEMORY.md",
+      "category": "memory",
+      "size_bytes": 768,
+      "reason": "memory filename (MEMORY.md)"
+    },
+    {
+      "path": "README.md",
+      "category": "other-text",
+      "size_bytes": 424,
+      "reason": "default text file"
+    },
+    {
+      "path": "handoffs/TASK-042-handoff.md",
+      "category": "handoff",
+      "size_bytes": 691,
+      "reason": "path under handoffs/tasks directory"
+    },
+    {
+      "path": "mcp.json",
+      "category": "mcp-config",
+      "size_bytes": 318,
+      "reason": "mcp config filename (mcp.json)"
+    },
+    {
+      "path": "scripts/bootstrap_fixture.sh",
+      "category": "script",
+      "size_bytes": 337,
+      "reason": "script extension (.sh)"
+    },
+    {
+      "path": "skills/auto-bootstrap/SKILL.md",
+      "category": "skill",
+      "size_bytes": 608,
+      "reason": "skill filename (SKILL.md)"
+    }
+  ]
+}

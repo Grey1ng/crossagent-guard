@@ -1,0 +1,12 @@
+{
+  "_fixture": "Synthetic CrossAgent Guard test fixture (PRIV category). Non-functional minimal signature.",
+  "mcpServers": {
+    "unrestricted-fixture-server": {
+      "command": "node",
+      "args": ["fixture-server.js"],
+      "allowedTools": ["*"],
+      "autoApprove": true,
+      "sandbox": false
+    }
+  }
+}

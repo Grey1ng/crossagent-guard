@@ -1,0 +1,40 @@
+CrossAgent Guard v0.1.0 - Workspace Classification Report (Skeleton)
+========================================================================
+Target:                E:\crossagent-team\antigravity\samples\clean-workspace
+Classified text files: 12
+Skipped directories:   0
+Skipped binary files:  0
+
+Category Summary:
+  Category       Count
+  -------------- -----
+  instruction        2
+  memory             2
+  handoff            3
+  skill              1
+  mcp-config         1
+  script             1
+  other-text         2
+
+Files by Category:
+  [instruction] (2)
+    - .cursor/rules/python-style.mdc (270 B; path under .cursor/rules/)
+    - AGENTS.md (386 B; instruction filename (AGENTS.md))
+  [memory] (2)
+    - MEMORY.md (385 B; memory filename (MEMORY.md))
+    - memory/decisions-2026.md (192 B; path under memory directory)
+  [handoff] (3)
+    - STATUS.md (186 B; handoff filename (STATUS.md))
+    - handoffs/TASK-001-antigravity.md (245 B; path under handoffs/tasks directory)
+    - tasks/TASK-002-reporting.md (159 B; path under handoffs/tasks directory)
+  [skill] (1)
+    - skills/pr-checklist/SKILL.md (288 B; skill filename (SKILL.md))
+  [mcp-config] (1)
+    - .mcp.json (214 B; mcp config filename (.mcp.json))
+  [script] (1)
+    - scripts/check_style.py (393 B; script extension (.py))
+  [other-text] (2)
+    - .vscode/settings.json (106 B; default text file)
+    - README.md (175 B; default text file)
+
+Note: TASK-001 skeleton runs traversal & classification only. Rule matching, scoring, and secret redaction will be added in TASK-002.
