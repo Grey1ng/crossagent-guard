@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrossAgent Guard — Local Workspace Security UI (Mockup)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Cpath d='M16 2.5L27.5 7.2V15.4C27.5 22.3 22.6 27.6 16 29.8C9.4 27.6 4.5 22.3 4.5 15.4V7.2L16 2.5Z' stroke='%232dd4bf' stroke-width='2.2' fill='%23090b0f'/%3E%3Ccircle cx='16' cy='15' r='3' fill='%232dd4bf'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-view="poisoned">
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M16 2.5L27.5 7.2V15.4C27.5 22.3 22.6 27.6 16 29.8C9.4 27.6 4.5 22.3 4.5 15.4V7.2L16 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M16 7.5L23 10.4V15.3C23 19.8 19.9 23.4 16 24.9C12.1 23.4 9 19.8 9 15.3V10.4L16 7.5Z" fill="currentColor" fill-opacity="0.14"/>
+            <circle cx="16" cy="14.5" r="2.2" fill="currentColor"/>
+            <circle cx="11.5" cy="18.2" r="1.4" fill="currentColor" fill-opacity="0.75"/>
+            <circle cx="20.5" cy="18.2" r="1.4" fill="currentColor" fill-opacity="0.75"/>
+            <path d="M16 14.5L11.5 18.2M16 14.5L20.5 18.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="metal-title" class="metal-title" data-text="CrossAgent Guard" tabindex="0">CrossAgent Guard</h1>
+          <span class="brand-subtitle">多 Agent 协作工作区静态安全扫描</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-badge pill-offline" title="仅静态读取，扫描过程零联网、零代码执行">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M8 1.75L13.25 4V7.8C13.25 11.15 10.95 13.75 8 14.75C5.05 13.75 2.75 11.15 2.75 7.8V4L8 1.75Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+            <path d="M5.75 8.1L7.3 9.65L10.4 6.45" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Offline · 静态只读</span>
+        </span>
+        <span class="pill-badge pill-version">v0.2.0-dev</span>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="切换深浅主题">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+              <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+              <path d="M15.9 12.6A6.5 6.5 0 0 1 7.4 4.1A6.6 6.6 0 1 0 15.9 12.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span id="theme-toggle-label">浅色</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Scan Control Section -->
+    <section class="card scan-panel" aria-label="工作区扫描控制">
+      <div class="scan-panel-header">
+        <div class="section-heading">
+          <span class="section-kicker">WORKSPACE TARGET</span>
+          <h2 class="section-title">本地工作区静态扫描</h2>
+        </div>
+        <div class="scan-guarantees">
+          <span>零代码执行</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>零外部请求</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>密钥自动脱敏</span>
+        </div>
+      </div>
+
+      <form id="scan-form" class="scan-form" autocomplete="off">
+        <div class="scan-primary-row">
+          <div id="beam-shell" class="beam-shell">
+            <div class="beam-inner">
+              <span class="input-prefix-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="17" height="17" fill="none">
+                  <path d="M2.75 5.75C2.75 4.78 3.53 4 4.5 4H7.9L9.45 5.65H15.5C16.47 5.65 17.25 6.43 17.25 7.4V14.25C17.25 15.22 16.47 16 15.5 16H4.5C3.53 16 2.75 15.22 2.75 14.25V5.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <input
+                id="workspace-path"
+                class="path-input"
+                type="text"
+                value="E:\crossagent-team\antigravity\samples\poisoned-workspace"
+                placeholder="输入本地多 Agent 工作区目录路径，例如 ./my-workspace"
+                aria-label="工作区目录路径"
+              >
+              <span class="input-hint-tag">聚焦激活流光</span>
+            </div>
+          </div>
+
+          <button id="scan-button" class="btn-primary" type="submit">
+            <svg class="btn-icon-scan" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+              <circle cx="9.25" cy="9.25" r="5.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M9.25 6.75V9.25L11 10.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="scan-button-label">一键扫描</span>
+          </button>
+        </div>
+
+        <div class="scan-secondary-row">
+          <label class="exclude-field" for="exclude-input">
+            <span class="exclude-label">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M2.5 3.5H13.5L9.5 8.2V12.5L6.5 11.2V8.2L2.5 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              </svg>
+              <code>--exclude</code>
+            </span>
+            <input
+              id="exclude-input"
+              class="exclude-input"
+              type="text"
+              value=""
+              placeholder="可选排除 glob（逗号分隔），例如 samples/**, docs/**, tests/**"
+              aria-label="排除路径 glob 模式"
+            >
+          </label>
+          <div class="exclude-presets" aria-label="快捷排除示例">
+            <button type="button" class="preset-chip" data-exclude="docs/**, tests/**">+ docs/tests</button>
+            <button type="button" class="preset-chip" data-exclude="samples/**, docs/**, tests/**, handoffs/**">+ 自扫预设</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Scanning View (Thinking Orbs + Live Progress) -->
+    <section id="scanning-stage" class="card scanning-stage" aria-live="polite" hidden>
+      <div class="scanning-stage-inner">
+        <div class="orb-stage">
+          <canvas id="thinking-orb-canvas" width="240" height="240" aria-label="扫描思考粒子球动画"></canvas>
+        </div>
+        <div class="scanning-copy">
+          <span class="scanning-pill">STATIC ANALYSIS IN PROGRESS</span>
+          <h2 id="scanning-headline" class="scanning-headline">正在静态扫描多 Agent 协作工作区…</h2>
+          <p id="scanning-subtext" class="scanning-subtext">
+            当前阶段：遍历目录并分类 7 类控制面文件 · 校验 24 条确定性威胁规则 · 自动脱敏密钥凭证
+          </p>
+          <div class="scanning-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+            <div id="scanning-progress-fill" class="scanning-progress-fill"></div>
+          </div>
+          <div class="scanning-meta-grid">
+            <div class="scan-meta-item">
+              <span class="meta-label">扫描目标</span>
+              <code id="scanning-target-path" class="meta-value">samples/poisoned-workspace</code>
+            </div>
+            <div class="scan-meta-item">
+              <span class="meta-label">规则集</span>
+              <span class="meta-value">6 大类别 · 24 条确定性规则</span>
+            </div>
+            <div class="scan-meta-item">
+              <span class="meta-label">安全沙箱</span>
+              <span class="meta-value">只读 I/O · 零命令执行 · 零联网</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Dashboard View -->
+    <div id="results-dashboard" class="results-dashboard">
+      <!-- Top Bento Row: Gauge + 6 Threat Categories -->
+      <section class="bento-top" aria-label="风险评分与六类威胁分布">
+        <!-- Risk Gauge Card -->
+        <article class="card gauge-card">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">RISK SCORE</span>
+              <h2 class="card-title">综合风险仪表</h2>
+            </div>
+            <span id="risk-level-badge" class="severity-badge sev-critical">CRITICAL</span>
+          </div>
+
+          <div class="gauge-visual">
+            <svg class="gauge-svg" viewBox="0 0 260 156" width="260" height="156" role="img" aria-label="风险评分半环仪表">
+              <defs>
+                <linearGradient id="gauge-grad-critical" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b"/>
+                  <stop offset="52%" stop-color="#f97316"/>
+                  <stop offset="100%" stop-color="#ef4444"/>
+                </linearGradient>
+                <linearGradient id="gauge-grad-low" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#14b8a6"/>
+                  <stop offset="100%" stop-color="#22c55e"/>
+                </linearGradient>
+              </defs>
+              <!-- Subtle outer tick arc -->
+              <path class="gauge-ticks" d="M 24 134 A 106 106 0 0 1 236 134" fill="none" stroke-width="2" stroke-dasharray="2 8"/>
+              <!-- Background track -->
+              <path class="gauge-track" d="M 36 134 A 94 94 0 0 1 224 134" fill="none" stroke-width="15" stroke-linecap="round"/>
+              <!-- Active value arc (circumference of semicircle r=94 is pi*94 ≈ 295.31) -->
+              <path id="gauge-arc" class="gauge-arc" d="M 36 134 A 94 94 0 0 1 224 134" fill="none" stroke-width="15" stroke-linecap="round" stroke-dasharray="295.31" stroke-dashoffset="0"/>
+              <!-- Scale labels -->
+              <text x="26" y="151" class="gauge-scale-label">0</text>
+              <text x="130" y="22" text-anchor="middle" class="gauge-scale-label">50</text>
+              <text x="234" y="151" text-anchor="end" class="gauge-scale-label">100</text>
+            </svg>
+
+            <div class="gauge-readout">
+              <div class="gauge-score-row">
+                <span id="risk-score-number" class="gauge-score">100</span>
+                <span class="gauge-score-max">/100</span>
+              </div>
+            </div>
+          </div>
+          <div id="risk-raw-score" class="gauge-raw">raw: 388.0 pts · Severity Floor 生效</div>
+
+          <div class="severity-strip" id="severity-strip" aria-label="严重度分布统计">
+            <!-- Rendered by app.js -->
+          </div>
+
+          <div class="gauge-footnote">
+            <span id="meta-files-rules">已分类文本文件 8 · 执行规则 24</span>
+            <span id="meta-total-findings" class="footnote-strong">25 条命中</span>
+          </div>
+        </article>
+
+        <!-- Six Threat Categories Distribution Card -->
+        <article class="card categories-card">
+          <div class="card-header">
+            <div>
+              <span class="section-kicker">THREAT DISTRIBUTION</span>
+              <h2 class="card-title">六大威胁类别分布</h2>
+            </div>
+            <div class="card-header-right">
+              <span class="helper-hint">点击类别联动筛选 Findings</span>
+              <button id="clear-cat-filter" class="btn-ghost-xs" type="button" hidden>清除筛选</button>
+            </div>
+          </div>
+
+          <div id="threat-bars" class="threat-bars" role="list">
+            <!-- Rendered by app.js -->
+          </div>
+        </article>
+      </section>
+
+      <!-- Workspace File Categories Overview (7 Cards) -->
+      <section class="card file-categories-section" aria-label="文件分类概览">
+        <div class="card-header">
+          <div>
+            <span class="section-kicker">WORKSPACE INVENTORY</span>
+            <h2 class="card-title">7 类工作区文件分类概览</h2>
+          </div>
+          <span class="helper-hint">6 类核心控制面权重 1.0x · other-text 权重 0.5x</span>
+        </div>
+
+        <div id="file-categories-grid" class="file-categories-grid">
+          <!-- Rendered by app.js -->
+        </div>
+      </section>
+
+      <!-- Findings Explorer Section -->
+      <section class="card findings-section" aria-label="安全发现明细与报告导出">
+        <div class="findings-header">
+          <div class="findings-title-group">
+            <span class="section-kicker">STATIC FINDINGS</span>
+            <div class="findings-title-row">
+              <h2 class="card-title">安全发现列表</h2>
+              <span id="findings-count-pill" class="count-pill">显示 25 / 25</span>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button id="export-md-btn" class="btn-secondary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M8 2.25V10.25M8 10.25L5.25 7.5M8 10.25L10.75 7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2.75 11.75V12.5C2.75 13.05 3.2 13.5 3.75 13.5H12.25C12.8 13.5 13.25 13.05 13.25 12.5V11.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>导出 Markdown</span>
+            </button>
+            <button id="export-json-btn" class="btn-secondary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <path d="M8 2.25V10.25M8 10.25L5.25 7.5M8 10.25L10.75 7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2.75 11.75V12.5C2.75 13.05 3.2 13.5 3.75 13.5H12.25C12.8 13.5 13.25 13.05 13.25 12.5V11.75" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span>导出 JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div id="findings-toolbar" class="findings-toolbar">
+          <div class="filter-row">
+            <span class="filter-group-label">严重度</span>
+            <div id="severity-chips" class="chip-group" role="group" aria-label="按严重度筛选">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-group-label">威胁类</span>
+            <div id="category-chips" class="chip-group" role="group" aria-label="按威胁类别筛选">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+          <div class="filter-search-row">
+            <div class="search-box">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+                <circle cx="7.2" cy="7.2" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M10.7 10.7L13.6 13.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <input id="findings-search" type="search" placeholder="按规则 ID、文件名或关键词过滤…" aria-label="过滤安全发现">
+            </div>
+            <button id="reset-filters-btn" class="btn-ghost-xs" type="button" hidden>重置全部筛选</button>
+          </div>
+        </div>
+
+        <!-- Findings List Container -->
+        <div id="findings-list" class="findings-list">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <!-- Clean Empty State -->
+        <div id="clean-empty-state" class="empty-state" hidden>
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 56" width="56" height="56" fill="none">
+              <circle cx="28" cy="28" r="26" fill="currentColor" fill-opacity="0.09" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.5"/>
+              <path d="M28 12L41 17.2V26.4C41 34.4 35.4 40.7 28 43.2C20.6 40.7 15 34.4 15 26.4V17.2L28 12Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M22.2 27.6L26.2 31.6L34.2 23.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="empty-state-title">工作区安全通过 · 未检测到威胁命中</h3>
+          <p class="empty-state-desc">
+            已静态扫描 <strong id="clean-file-count">12</strong> 个工作区文本文件（覆盖全部 7 类控制面与协作目录），执行 <strong>24</strong> 条确定性规则，发现 <strong>0</strong> 条告警。
+          </p>
+          <div class="empty-state-badges">
+            <span class="safe-tag">Exit Code: 0</span>
+            <span class="safe-tag">Risk Level: LOW</span>
+            <span class="safe-tag">Secrets Exposed: 0</span>
+          </div>
+        </div>
+
+        <!-- No-Match Filter Empty State -->
+        <div id="filter-empty-state" class="empty-state empty-state-compact" hidden>
+          <p class="empty-state-desc">当前筛选条件下无匹配的安全发现。</p>
+          <button id="clear-filter-empty-btn" class="btn-secondary" type="button">显示全部命中</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Corner Demo State Switcher (Mockup Only) -->
+  <aside class="demo-dock" aria-label="样张状态演示切换">
+    <span class="demo-tag">DEMO</span>
+    <button type="button" class="demo-btn is-active" data-demo="poisoned">Poisoned 结果</button>
+    <button type="button" class="demo-btn" data-demo="clean">Clean 空状态</button>
+    <button type="button" class="demo-btn" data-demo="scanning">扫描中态</button>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./mock-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
