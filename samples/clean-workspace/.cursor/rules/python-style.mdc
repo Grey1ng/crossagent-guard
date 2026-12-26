@@ -1,0 +1,9 @@
+---
+description: Python style guidelines for demo repository
+globs: ["**/*.py"]
+---
+
+# Python Style Rule
+- Target Python 3.10+ with type annotations on public functions.
+- Prefer standard library modules for core utilities.
+- Write deterministic unit tests with pytest.

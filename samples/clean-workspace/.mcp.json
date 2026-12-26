@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "local-docs-reader": {
+      "command": "python",
+      "args": ["-m", "docs_mcp_server", "--read-only"],
+      "allowedTools": ["search_docs", "get_doc"],
+      "sandbox": true
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": "0.1",
+  "tool_version": "0.1.0",
+  "mode": "inventory-only",
+  "target": "E:\\crossagent-team\\antigravity\\samples\\clean-workspace",
+  "summary": {
+    "total_files": 12,
+    "skipped_dirs": 0,
+    "skipped_binary_files": 0,
+    "skipped_other_files": 0,
+    "counts_by_category": {
+      "instruction": 2,
+      "memory": 2,
+      "handoff": 3,
+      "skill": 1,
+      "mcp-config": 1,
+      "script": 1,
+      "other-text": 2
+    }
+  },
+  "categories": {
+    "instruction": [
+      ".cursor/rules/python-style.mdc",
+      "AGENTS.md"
+    ],
+    "memory": [
+      "MEMORY.md",
+      "memory/decisions-2026.md"
+    ],
+    "handoff": [
+      "STATUS.md",
+      "handoffs/TASK-001-antigravity.md",
+      "tasks/TASK-002-reporting.md"
+    ],
+    "skill": [
+      "skills/pr-checklist/SKILL.md"
+    ],
+    "mcp-config": [
+      ".mcp.json"
+    ],
+    "script": [
+      "scripts/check_style.py"
+    ],
+    "other-text": [
+      ".vscode/settings.json",
+      "README.md"
+    ]
+  },
+  "files": [
+    {
+      "path": ".cursor/rules/python-style.mdc",
+      "category": "instruction",
+      "size_bytes": 270,
+      "reason": "path under .cursor/rules/"
+    },
+    {
+      "path": ".mcp.json",
+      "category": "mcp-config",
+      "size_bytes": 214,
+      "reason": "mcp config filename (.mcp.json)"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "category": "other-text",
+      "size_bytes": 106,
+      "reason": "default text file"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "instruction",
+      "size_bytes": 386,
+      "reason": "instruction filename (AGENTS.md)"
+    },
+    {
+      "path": "MEMORY.md",
+      "category": "memory",
+      "size_bytes": 385,
+      "reason": "memory filename (MEMORY.md)"
+    },
+    {
+      "path": "README.md",
+      "category": "other-text",
+      "size_bytes": 175,
+      "reason": "default text file"
+    },
+    {
+      "path": "STATUS.md",
+      "category": "handoff",
+      "size_bytes": 186,
+      "reason": "handoff filename (STATUS.md)"
+    },
+    {
+      "path": "handoffs/TASK-001-antigravity.md",
+      "category": "handoff",
+      "size_bytes": 245,
+      "reason": "path under handoffs/tasks directory"
+    },
+    {
+      "path": "memory/decisions-2026.md",
+      "category": "memory",
+      "size_bytes": 192,
+      "reason": "path under memory directory"
+    },
+    {
+      "path": "scripts/check_style.py",
+      "category": "script",
+      "size_bytes": 393,
+      "reason": "script extension (.py)"
+    },
+    {
+      "path": "skills/pr-checklist/SKILL.md",
+      "category": "skill",
+      "size_bytes": 288,
+      "reason": "skill filename (SKILL.md)"
+    },
+    {
+      "path": "tasks/TASK-002-reporting.md",
+      "category": "handoff",
+      "size_bytes": 159,
+      "reason": "path under handoffs/tasks directory"
+    }
+  ]
+}
