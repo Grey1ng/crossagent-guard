@@ -56,4 +56,5 @@ jobs:
             --exclude "docs/**" \
             --exclude "tests/**" \
             --exclude "src/crossagent_guard/rules/**" \
-            --exclude "handoffs/**"
+            --exclude "handoffs/**" \
+            --exclude "src/crossagent_guard/webui/mock-data.js"
