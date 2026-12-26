@@ -13,8 +13,9 @@
 
 ## 当前
 - TASK-001 已完成并合并 main（PR #1，Antigravity 执行：威胁模型、24 条规则目录、CLI 分类骨架、双样本、46 测试全绿）。
-- TASK-002（24 条规则引擎 + 脱敏 + 风险评分 + Markdown 报告 + CI 退出码）任务单已备好，派 Antigravity · Gemini Neon · 高思考，待用户粘贴派单。
+- TASK-002 已完成并合并 main（PR #2：24 条规则引擎、脱敏层、风险评分、三格式报告、CI 退出码；85 测试全绿，clean 样本 0 命中，poisoned 25 命中六类全中，报告零密钥泄漏经秘书复核）。
+- TASK-003（README 英文+中文、LICENSE、GitHub Actions CI、--exclude、自扫零高危）任务单已备好，派 Antigravity · Gemini Neon · 高思考，待用户粘贴派单。公开仓库与 PyPI 发布不在本单，用户拍板。
 - 仓库：私有。VM 副本 ~/workspace/projects/crossagent-guard，用户副本 E:\crossagent-team\antigravity。
 
 ## 待拍板
-- 无。下一个检查点：TASK-002 验收（秘书审 PR + 用户跑双样本演示），之后更新学习工作台追加规则引擎章节。
+- 无。下一个检查点：TASK-003 验收（秘书核 Actions 全绿 + README），之后用户拍板是否公开仓库与发 PyPI；学习工作台追加规则引擎章节。
