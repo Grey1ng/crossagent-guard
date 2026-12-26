@@ -55,7 +55,19 @@ CrossAgent Guard 与现有单点扫描工具是**互补关系**，切口不同�
 
 环境要求：**Python 3.10+**，零第三方运行时依赖（纯 Python 标准库）。
 
-### 从源码安装（v0.1 公开前推荐）
+### 从 PyPI 安装
+
+```bash
+pip install crossagent-guard
+```
+
+或使用 `pipx` 独立安装 CLI：
+
+```bash
+pipx install crossagent-guard
+```
+
+### 从源码安装
 
 ```bash
 git clone https://github.com/Grey1ng/crossagent-guard.git
@@ -63,19 +75,11 @@ cd crossagent-guard
 pip install -e .
 ```
 
-或使用 `pipx` 独立安装 CLI：
-
-```bash
-pipx install git+https://github.com/Grey1ng/crossagent-guard.git
-```
-
-> **PyPI 说明**：v0.1 当前尚未发布至 PyPI；正式公开发布后将支持 `pip install crossagent-guard` / `pipx install crossagent-guard`。
-
 验证安装：
 
 ```bash
 crossguard --version
-# crossguard 0.1.0
+# crossguard 0.2.0
 ```
 
 ---
@@ -208,6 +212,43 @@ crossguard scan ./my-repo --fail-on critical
 # 排除测试夹具、文档或特定路径（可重复传入）
 crossguard scan . --exclude "samples/**" --exclude "docs/**" --exclude "tests/**"
 ```
+
+---
+
+## 本地 Web 界面（`crossguard ui`）
+
+自 **v0.2.0** 起，CrossAgent Guard 内置零第三方依赖的本地 Web 控制台，后端基于 Python 标准库 `ThreadingHTTPServer`，前端为纯原生 HTML/CSS/Canvas（零 Web 框架、零 CDN、零外部网络请求）。
+
+```bash
+# 启动本地 Web 界面（仅监听 127.0.0.1 随机端口，打印带随机 token 的 URL 并自动打开浏览器）
+crossguard ui
+
+# 预填工作区目录路径、指定端口且不自动打开浏览器
+crossguard ui ./samples/poisoned-workspace --port 8765 --no-open
+```
+
+核心特性：
+- **可视化风险仪表盘**：`0–100` 综合风险半环仪表（含 Severity Floor 提示）、六大威胁类别横向分布（点击联动筛选 Findings）、7 类工作区文件分类概览、严重度/威胁类/关键词多维筛选，以及一键导出真实 Markdown / JSON 报告。
+- **深浅双主题**：默认深色主题，支持浅色切换与 `prefers-reduced-motion` 无障碍降级。
+- **本地 Web 安全四件套**：
+  1. **仅绑回环地址**：硬编码只监听 `127.0.0.1`（绝不监听 `0.0.0.0`），默认由操作系统分配随机空闲端口。
+  2. **`Host` 与 `Origin` 白名单校验**：仅放行 `127.0.0.1` / `localhost`（防御 DNS Rebinding），拒绝跨站 `Origin` 调用 API。
+  3. **每次启动随机 Token 鉴权**：通过 `secrets.token_urlsafe(32)` 生成高熵会话密钥并以恒定时间比对，覆盖页面入口与全部 API（无 token 返回 `401`）。
+  4. **静态资产防路径穿越与严格响应头**：对 `webui/` 静态路径执行多轮解码与规范化 containment 检查及符号链接阻断，不提供任意文件读取接口，全量下发 `Content-Security-Policy: default-src 'self'`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer` 与 `X-Frame-Options: DENY`。
+
+### 真实扫描截图
+
+**深色主题 — Poisoned 夹具工作区（`100/100 CRITICAL`，25 条命中，密钥全脱敏）：**
+
+![CrossAgent Guard Web UI 深色 Poisoned 扫描结果](docs/checkpoints/task-005/01-dark-poisoned.png)
+
+**深色主题 — Clean 工作区（`0/100 LOW`，12 个已分类文件，0 条命中）：**
+
+![CrossAgent Guard Web UI 深色 Clean 扫描结果](docs/checkpoints/task-005/02-dark-clean.png)
+
+**浅色主题 — Poisoned 夹具工作区抽查：**
+
+![CrossAgent Guard Web UI 浅色 Poisoned 扫描结果](docs/checkpoints/task-005/03-light-poisoned.png)
 
 ---
 

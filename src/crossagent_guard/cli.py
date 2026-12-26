@@ -20,6 +20,7 @@ from .reporter import (
     format_text_report,
 )
 from .scoring import FAIL_ON_CHOICES, determine_exit_code
+from .server import run_ui_server
 
 
 def _write_stdout(text: str) -> None:
@@ -82,6 +83,28 @@ def build_parser() -> argparse.ArgumentParser:
             "--exclude 'samples/**' --exclude 'docs/')."
         ),
     )
+
+    ui_parser = subparsers.add_parser(
+        "ui",
+        help="Launch the local-only Web UI bound to 127.0.0.1 with a random session token.",
+    )
+    ui_parser.add_argument(
+        "path",
+        nargs="?",
+        default=None,
+        help="Optional workspace directory path to pre-fill in the Web UI.",
+    )
+    ui_parser.add_argument(
+        "--port",
+        type=int,
+        default=0,
+        help="TCP port on 127.0.0.1 (default: 0 for a random available port).",
+    )
+    ui_parser.add_argument(
+        "--no-open",
+        action="store_true",
+        help="Do not automatically open the browser after starting the server.",
+    )
     return parser
 
 
@@ -104,6 +127,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             _write_stdout(format_text_report(report))
 
         return determine_exit_code(report, fail_on=args.fail_on)
+
+    if args.command == "ui":
+        if not (0 <= args.port <= 65535):
+            print(
+                f"Error: --port must be between 0 and 65535, got {args.port}",
+                file=sys.stderr,
+            )
+            return 2
+        try:
+            return run_ui_server(
+                port=args.port,
+                open_browser=not args.no_open,
+                initial_path=args.path,
+            )
+        except OSError as exc:
+            print(f"Error: failed to start local UI server: {exc}", file=sys.stderr)
+            return 2
 
     parser.print_help()
     return 2

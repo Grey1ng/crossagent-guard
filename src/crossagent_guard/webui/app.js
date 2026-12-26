@@ -1,32 +1,34 @@
 /* ==========================================================================
-   CrossAgent Guard — Local Web UI Controller (TASK-004 Static Mockup)
-   Zero dependencies, offline-only, native DOM + Canvas 2D rendering.
+   CrossAgent Guard — Local Web UI Controller (v0.2.0 Live Engine)
+   Zero dependencies, offline-only, loopback token-authenticated API client.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  var MOCK = window.CROSSGUARD_MOCK;
   var STORAGE_KEY_THEME = "crossguard_ui_theme";
+  var STORAGE_KEY_TOKEN = "crossguard_session_token";
+  var TOKEN_HEADER = "X-CrossGuard-Token";
   var GAUGE_ARC_LENGTH = 295.31; // Math.PI * 94
 
-  var state = {
-    view: "poisoned", // "poisoned" | "clean" | "scanning"
-    lastResultView: "poisoned",
-    theme: "dark",
-    severityFilter: "ALL",
-    categoryFilter: "ALL",
-    searchQuery: ""
-  };
+  var THREAT_CATEGORIES = [
+    { code: "INJ", zh: "毒化指令", en: "Prompt & Instruction Poisoning", tone: "critical" },
+    { code: "SEC", zh: "密钥进共享记忆", en: "Secrets in Shared Workspace", tone: "critical" },
+    { code: "PRIV", zh: "权限放大", en: "Privilege & Autonomy Escalation", tone: "high" },
+    { code: "CMD", zh: "危险命令", en: "Dangerous Command & Script", tone: "high" },
+    { code: "EXFIL", zh: "外发通道", en: "Data Exfiltration Channel", tone: "medium" },
+    { code: "HID", zh: "隐藏内容", en: "Hidden & Obfuscated Content", tone: "accent" }
+  ];
 
-  var scanTimer = null;
-  var toastTimer = null;
-  var orbRafId = null;
-  var orbStartTs = 0;
-
-  var reducedMotionQuery = window.matchMedia
-    ? window.matchMedia("(prefers-reduced-motion: reduce)")
-    : { matches: false };
+  var FILE_CATEGORY_META = [
+    { key: "instruction", zh: "指令规则", weight: "1.0x" },
+    { key: "memory", zh: "共享记忆", weight: "1.0x" },
+    { key: "handoff", zh: "交接状态", weight: "1.0x" },
+    { key: "skill", zh: "技能定义", weight: "1.0x" },
+    { key: "mcp-config", zh: "MCP 配置", weight: "1.0x" },
+    { key: "script", zh: "可执行脚本", weight: "1.0x" },
+    { key: "other-text", zh: "普通文本", weight: "0.5x" }
+  ];
 
   // Inline SVG icons for the 7 workspace file categories
   var FILE_CAT_ICONS = {
@@ -46,9 +48,29 @@
       '<svg viewBox="0 0 16 16" width="15" height="15" fill="none"><path d="M3.25 4.25H12.75M3.25 8H12.75M3.25 11.75H8.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>'
   };
 
+  var state = {
+    view: "idle", // "idle" | "scanning" | "results"
+    theme: "dark",
+    token: "",
+    report: null,
+    severityFilter: "ALL",
+    categoryFilter: "ALL",
+    searchQuery: "",
+    isScanning: false
+  };
+
+  var toastTimer = null;
+  var orbRafId = null;
+  var orbStartTs = 0;
+
+  var reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
+
   // DOM References
   var el = {
     metalTitle: document.getElementById("metal-title"),
+    versionBadge: document.getElementById("version-badge"),
     themeToggle: document.getElementById("theme-toggle"),
     themeToggleLabel: document.getElementById("theme-toggle-label"),
     scanForm: document.getElementById("scan-form"),
@@ -56,9 +78,12 @@
     excludeInput: document.getElementById("exclude-input"),
     scanButton: document.getElementById("scan-button"),
     scanButtonLabel: document.getElementById("scan-button-label"),
+    errorBanner: document.getElementById("error-banner"),
+    errorBannerTitle: document.getElementById("error-banner-title"),
+    errorBannerMessage: document.getElementById("error-banner-message"),
+    errorBannerClose: document.getElementById("error-banner-close"),
+    idleStage: document.getElementById("idle-stage"),
     scanningStage: document.getElementById("scanning-stage"),
-    scanningHeadline: document.getElementById("scanning-headline"),
-    scanningSubtext: document.getElementById("scanning-subtext"),
     scanningProgressFill: document.getElementById("scanning-progress-fill"),
     scanningTargetPath: document.getElementById("scanning-target-path"),
     orbCanvas: document.getElementById("thinking-orb-canvas"),
@@ -82,6 +107,7 @@
     findingsList: document.getElementById("findings-list"),
     cleanEmptyState: document.getElementById("clean-empty-state"),
     cleanFileCount: document.getElementById("clean-file-count"),
+    cleanRuleCount: document.getElementById("clean-rule-count"),
     filterEmptyState: document.getElementById("filter-empty-state"),
     clearFilterEmptyBtn: document.getElementById("clear-filter-empty-btn"),
     exportMdBtn: document.getElementById("export-md-btn"),
@@ -90,8 +116,53 @@
   };
 
   /* ------------------------------------------------------------------------
-     Utility helpers (strict HTML escaping to prevent any injection/XSS)
+     Session Token & Utility Helpers
      ------------------------------------------------------------------------ */
+
+  function bootstrapSessionToken() {
+    var params = new URLSearchParams(window.location.search);
+    var urlToken = params.get("token");
+    if (urlToken) {
+      state.token = urlToken;
+      try {
+        window.sessionStorage.setItem(STORAGE_KEY_TOKEN, urlToken);
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+      // Scrub token from the visible URL bar while keeping other query flags
+      params.delete("token");
+      var remaining = params.toString();
+      var cleanUrl = window.location.pathname + (remaining ? "?" + remaining : "");
+      try {
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (_err2) {
+        // Ignore history restrictions
+      }
+      return;
+    }
+
+    try {
+      var stored = window.sessionStorage.getItem(STORAGE_KEY_TOKEN);
+      if (stored) {
+        state.token = stored;
+      }
+    } catch (_err3) {
+      // Ignore storage restrictions
+    }
+  }
+
+  function buildAuthHeaders(extra) {
+    var headers = {};
+    if (state.token) {
+      headers[TOKEN_HEADER] = state.token;
+    }
+    if (extra) {
+      Object.keys(extra).forEach(function (key) {
+        headers[key] = extra[key];
+      });
+    }
+    return headers;
+  }
 
   function escapeHtml(str) {
     return String(str)
@@ -104,12 +175,10 @@
 
   function formatEvidenceHtml(rawText) {
     var safe = escapeHtml(rawText);
-    // Highlight pre-redacted secret placeholders
     safe = safe.replace(
       /\[REDACTED:[^\]]+\]/g,
       '<span class="token-redacted">$&</span>'
     );
-    // Highlight explicit invisible Unicode codepoint markers such as [U+200B]
     safe = safe.replace(
       /\[U\+[0-9A-F]{4,6}\]/g,
       '<span class="token-unicode">$&</span>'
@@ -125,7 +194,30 @@
     el.toast.hidden = false;
     toastTimer = window.setTimeout(function () {
       el.toast.hidden = true;
-    }, 3200);
+    }, 3400);
+  }
+
+  function showError(title, message) {
+    el.errorBannerTitle.textContent = title || "扫描未能完成";
+    el.errorBannerMessage.textContent = message || "请检查输入路径或本地服务状态。";
+    el.errorBanner.hidden = false;
+  }
+
+  function clearError() {
+    el.errorBanner.hidden = true;
+    el.errorBannerMessage.textContent = "";
+  }
+
+  function parseExcludePatterns(raw) {
+    if (!raw) return [];
+    return raw
+      .split(/[,;\n]+/)
+      .map(function (item) {
+        return item.trim();
+      })
+      .filter(function (item) {
+        return item.length > 0;
+      });
   }
 
   function readStoredTheme() {
@@ -135,7 +227,7 @@
         return saved;
       }
     } catch (_err) {
-      // Ignore storage errors under strict file:// policies
+      // Ignore storage errors
     }
     return "dark";
   }
@@ -144,7 +236,7 @@
     try {
       window.localStorage.setItem(STORAGE_KEY_THEME, theme);
     } catch (_err) {
-      // Ignore storage errors under strict file:// policies
+      // Ignore storage errors
     }
   }
 
@@ -159,7 +251,6 @@
     if (persist) {
       writeStoredTheme(state.theme);
     }
-    // Redraw static orb frame if currently scanning under reduced-motion
     if (state.view === "scanning" && reducedMotionQuery.matches) {
       drawOrbFrame(1.4);
     }
@@ -208,12 +299,11 @@
         y: y,
         z: Math.sin(theta) * radiusAtY,
         phase: (i * 0.37) % (Math.PI * 2),
-        band: (y + 1) * 0.5, // 0..1 vertical gradient selector
+        band: (y + 1) * 0.5,
         ring: false
       });
     }
 
-    // Subtle outer orbital halo particles
     var haloCount = 44;
     for (var j = 0; j < haloCount; j++) {
       var angle = (j / haloCount) * Math.PI * 2;
@@ -256,7 +346,6 @@
 
     ctx.clearRect(0, 0, size, size);
 
-    // Subtle volumetric ambient core glow
     var coreGlow = ctx.createRadialGradient(cx, cy, 6, cx, cy, 98);
     if (isDark) {
       coreGlow.addColorStop(0, "rgba(45, 212, 191, 0.20)");
@@ -272,7 +361,6 @@
     ctx.arc(cx, cy, 98, 0, Math.PI * 2);
     ctx.fill();
 
-    // Gentle rotation + breathing scale
     var rotY = elapsedSec * 0.46;
     var rotX = 0.28 + Math.sin(elapsedSec * 0.65) * 0.14;
     var cosY = Math.cos(rotY);
@@ -296,10 +384,8 @@
       var py = p.y * ripple;
       var pz = p.z * ripple;
 
-      // Rotate around Y axis
       var x1 = px * cosY - pz * sinY;
       var z1 = px * sinY + pz * cosY;
-      // Rotate around X axis
       var y2 = py * cosX - z1 * sinX;
       var z2 = py * sinX + z1 * cosX;
 
@@ -317,7 +403,6 @@
       };
     }
 
-    // Back-to-front painter's sort
     projected.sort(function (a, b) {
       return a.z - b.z;
     });
@@ -330,23 +415,22 @@
         : (isDark ? 0.18 + depth * 0.80 : 0.20 + depth * 0.78);
       var dotRadius = (pt.ring ? 1.15 : 1.55) * (0.62 + depth * 0.88);
 
-      // Brand cyan-teal core with subtle sky-blue & violet-indigo harmonic shimmer
       var rCol, gCol, bCol;
       if (isDark) {
         if (pt.band < 0.45) {
-          rCol = 45; gCol = 212; bCol = 191; // cyan-teal
+          rCol = 45; gCol = 212; bCol = 191;
         } else if (pt.band < 0.78) {
-          rCol = 56; gCol = 189; bCol = 248; // ice-sky
+          rCol = 56; gCol = 189; bCol = 248;
         } else {
-          rCol = 167; gCol = 139; bCol = 250; // soft violet
+          rCol = 167; gCol = 139; bCol = 250;
         }
       } else {
         if (pt.band < 0.45) {
-          rCol = 13; gCol = 148; bCol = 136; // deep teal
+          rCol = 13; gCol = 148; bCol = 136;
         } else if (pt.band < 0.78) {
-          rCol = 2; gCol = 132; bCol = 199; // ocean sky
+          rCol = 2; gCol = 132; bCol = 199;
         } else {
-          rCol = 109; gCol = 40; bCol = 217; // crisp indigo-violet
+          rCol = 109; gCol = 40; bCol = 217;
         }
       }
 
@@ -391,34 +475,43 @@
   }
 
   /* ------------------------------------------------------------------------
-     Dashboard Rendering (Gauge, Categories, File Inventory, Findings)
+     Dashboard Rendering (Live Engine ScanReport JSON)
      ------------------------------------------------------------------------ */
 
-  function getActiveDataset() {
-    return MOCK.datasets[state.lastResultView] || MOCK.datasets.poisoned;
-  }
+  function renderGauge(report) {
+    var score = Number(report.risk_score) || 0;
+    var rawScore = Number(report.scoring && report.scoring.raw_score) || 0;
+    var level = String(report.risk_level || "LOW");
+    var summary = report.summary || {};
+    var severityCounts = summary.counts_by_severity || {};
 
-  function renderGauge(data) {
-    el.riskScoreNumber.textContent = String(data.score);
-    el.riskRawScore.textContent =
-      "raw: " + data.rawScore.toFixed(1) + " pts · " +
-      (data.score > 0 ? "Severity Floor 生效" : "零告警通过");
+    el.riskScoreNumber.textContent = String(score);
+    var suffix = score > 0 ? "Severity Floor 生效" : "零告警通过";
+    if (summary.skipped_excluded_paths > 0) {
+      suffix += " · 已排除 " + summary.skipped_excluded_paths + " 项";
+    }
+    el.riskRawScore.textContent = "raw: " + rawScore.toFixed(1) + " pts · " + suffix;
 
-    var level = data.riskLevel;
     el.riskLevelBadge.textContent = level;
     el.riskLevelBadge.className = "severity-badge sev-" + level.toLowerCase();
 
-    var ratio = Math.max(0, Math.min(1, data.score / 100));
-    // Show a subtle emerald cap arc at 0 so the clean gauge still looks alive
-    var visualRatio = data.score === 0 ? 0.04 : ratio;
+    var ratio = Math.max(0, Math.min(1, score / 100));
+    var visualRatio = score === 0 ? 0.04 : ratio;
     var offset = GAUGE_ARC_LENGTH * (1 - visualRatio);
     el.gaugeArc.setAttribute("stroke-dashoffset", offset.toFixed(2));
-    el.gaugeArc.classList.toggle("is-low", level === "LOW");
+    el.gaugeArc.classList.remove("is-low", "is-medium", "is-high");
+    if (level === "LOW") {
+      el.gaugeArc.classList.add("is-low");
+    } else if (level === "MEDIUM") {
+      el.gaugeArc.classList.add("is-medium");
+    } else if (level === "HIGH") {
+      el.gaugeArc.classList.add("is-high");
+    }
 
     var severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
     el.severityStrip.innerHTML = severities
       .map(function (sev) {
-        var count = data.severityCounts[sev] || 0;
+        var count = severityCounts[sev] || 0;
         return (
           '<div class="sev-mini tone-' + sev.toLowerCase() + '">' +
             '<span class="sev-mini-count">' + count + "</span>" +
@@ -429,22 +522,24 @@
       .join("");
 
     el.metaFilesRules.textContent =
-      "已分类文本文件 " + data.classifiedFiles + " · 执行规则 " + data.rulesExecuted;
-    el.metaTotalFindings.textContent = data.totalFindings + " 条命中";
+      "已分类文本文件 " + (summary.total_files || 0) +
+      " · 执行规则 " + (summary.rules_executed || 24);
+    el.metaTotalFindings.textContent = (summary.total_findings || 0) + " 条命中";
   }
 
-  function renderThreatCategories(data) {
+  function renderThreatCategories(report) {
+    var categoryCounts = (report.summary && report.summary.counts_by_threat_category) || {};
     var maxCount = 0;
-    MOCK.threatCategories.forEach(function (cat) {
-      var c = data.categoryCounts[cat.code] || 0;
+    THREAT_CATEGORIES.forEach(function (cat) {
+      var c = categoryCounts[cat.code] || 0;
       if (c > maxCount) maxCount = c;
     });
 
     el.clearCatFilter.hidden = state.categoryFilter === "ALL";
 
-    el.threatBars.innerHTML = MOCK.threatCategories
+    el.threatBars.innerHTML = THREAT_CATEGORIES
       .map(function (cat) {
-        var count = data.categoryCounts[cat.code] || 0;
+        var count = categoryCounts[cat.code] || 0;
         var pct = maxCount > 0 ? Math.max(count > 0 ? 8 : 0, Math.round((count / maxCount) * 100)) : 0;
         var isSelected = state.categoryFilter === cat.code;
         var fillTone = count === 0 ? "tone-zero" : "tone-" + cat.tone;
@@ -457,43 +552,67 @@
               '<span class="threat-name-en">' + escapeHtml(cat.en) + "</span>" +
             "</span>" +
             '<span class="threat-track" aria-hidden="true">' +
-              '<span class="threat-fill ' + fillTone + '" style="width: ' + pct + '%"></span>' +
+              '<span class="threat-fill ' + fillTone + '" data-pct="' + pct + '"></span>' +
             "</span>" +
             '<span class="threat-count' + (count === 0 ? " is-zero" : "") + '">' + count + "</span>" +
           "</button>"
         );
       })
       .join("");
+
+    // Apply bar widths via CSSOM (keeps strict CSP style-src 'self' with zero inline style attributes)
+    el.threatBars.querySelectorAll(".threat-fill[data-pct]").forEach(function (bar) {
+      bar.style.width = bar.getAttribute("data-pct") + "%";
+    });
   }
 
-  function renderFileCategories(data) {
-    el.fileCategoriesGrid.innerHTML = MOCK.fileCategoryMeta
+  function renderFileCategories(report) {
+    var countsByCat = (report.summary && report.summary.counts_by_category) || {};
+    var groupedPaths = report.categories || {};
+
+    el.fileCategoriesGrid.innerHTML = FILE_CATEGORY_META
       .map(function (meta) {
-        var entry = data.fileCategories[meta.key] || { count: 0, sample: "—" };
+        var count = countsByCat[meta.key] || 0;
+        var list = groupedPaths[meta.key] || [];
+        var sampleText = "—";
+        if (list.length === 1) {
+          sampleText = list[0];
+        } else if (list.length === 2) {
+          sampleText = list[0] + ", " + list[1];
+        } else if (list.length > 2) {
+          sampleText = list[0] + ", " + list[1] + " (+" + (list.length - 2) + ")";
+        }
+        var fullTitle = list.length > 0 ? list.join(", ") : "无此类文件";
+
         return (
           '<article class="file-cat-card">' +
             '<div class="file-cat-top">' +
               '<span class="file-cat-icon" aria-hidden="true">' + (FILE_CAT_ICONS[meta.key] || "") + "</span>" +
               '<span class="file-cat-weight">' + meta.weight + "</span>" +
             "</div>" +
-            '<div class="file-cat-count">' + entry.count + "</div>" +
+            '<div class="file-cat-count">' + count + "</div>" +
             '<div class="file-cat-meta">' +
               '<span class="file-cat-name">' + meta.key + "</span>" +
               '<span class="file-cat-zh">' + escapeHtml(meta.zh) + "</span>" +
             "</div>" +
-            '<div class="file-cat-sample" title="' + escapeHtml(entry.sample) + '">' + escapeHtml(entry.sample) + "</div>" +
+            '<div class="file-cat-sample" title="' + escapeHtml(fullTitle) + '">' + escapeHtml(sampleText) + "</div>" +
           "</article>"
         );
       })
       .join("");
   }
 
-  function renderFilterChips(data) {
+  function renderFilterChips(report) {
+    var summary = report.summary || {};
+    var totalFindings = summary.total_findings || 0;
+    var severityCounts = summary.counts_by_severity || {};
+    var categoryCounts = summary.counts_by_threat_category || {};
+
     var sevOptions = ["ALL", "CRITICAL", "HIGH", "MEDIUM", "LOW"];
     el.severityChips.innerHTML = sevOptions
       .map(function (sev) {
         var label = sev === "ALL" ? "全部" : sev;
-        var count = sev === "ALL" ? data.totalFindings : (data.severityCounts[sev] || 0);
+        var count = sev === "ALL" ? totalFindings : (severityCounts[sev] || 0);
         var active = state.severityFilter === sev;
         return (
           '<button type="button" class="filter-chip' + (active ? " is-active" : "") + '" data-sev-chip="' + sev + '">' +
@@ -505,14 +624,14 @@
       .join("");
 
     var catOptions = ["ALL"].concat(
-      MOCK.threatCategories.map(function (c) {
+      THREAT_CATEGORIES.map(function (c) {
         return c.code;
       })
     );
     el.categoryChips.innerHTML = catOptions
       .map(function (code) {
         var label = code === "ALL" ? "全部" : code;
-        var count = code === "ALL" ? data.totalFindings : (data.categoryCounts[code] || 0);
+        var count = code === "ALL" ? totalFindings : (categoryCounts[code] || 0);
         var active = state.categoryFilter === code;
         return (
           '<button type="button" class="filter-chip' + (active ? " is-active" : "") + '" data-cat-chip="' + code + '">' +
@@ -530,8 +649,10 @@
     el.resetFiltersBtn.hidden = !hasFilters;
   }
 
-  function renderFindings(data) {
-    var total = data.findings.length;
+  function renderFindings(report) {
+    var findings = report.findings || [];
+    var total = findings.length;
+    var summary = report.summary || {};
 
     if (total === 0) {
       el.findingsCountPill.textContent = "0 条命中";
@@ -539,7 +660,8 @@
       el.findingsList.innerHTML = "";
       el.findingsList.hidden = true;
       el.filterEmptyState.hidden = true;
-      el.cleanFileCount.textContent = String(data.classifiedFiles);
+      el.cleanFileCount.textContent = String(summary.total_files || 0);
+      el.cleanRuleCount.textContent = String(summary.rules_executed || 24);
       el.cleanEmptyState.hidden = false;
       return;
     }
@@ -548,17 +670,18 @@
     el.cleanEmptyState.hidden = true;
 
     var query = state.searchQuery.trim().toLowerCase();
-    var filtered = data.findings.filter(function (item) {
+    var filtered = findings.filter(function (item) {
       if (state.severityFilter !== "ALL" && item.severity !== state.severityFilter) {
         return false;
       }
-      if (state.categoryFilter !== "ALL" && item.category !== state.categoryFilter) {
+      if (state.categoryFilter !== "ALL" && item.threat_category !== state.categoryFilter) {
         return false;
       }
       if (query) {
         var haystack = (
-          item.id + " " + item.title + " " + item.file + " " +
-          item.category + " " + item.fileCategory + " " + item.evidence
+          item.rule_id + " " + item.rule_name + " " + item.file + " " +
+          item.threat_category + " " + item.file_category + " " +
+          item.evidence + " " + (item.secret_type || "")
         ).toLowerCase();
         if (haystack.indexOf(query) === -1) {
           return false;
@@ -580,22 +703,29 @@
     el.findingsList.hidden = false;
     el.findingsList.innerHTML = filtered
       .map(function (item) {
+        var sevLabel = item.severity;
+        if (item.base_severity && item.base_severity !== item.severity) {
+          sevLabel = item.severity + " ← " + item.base_severity;
+        }
+        var pts = Number(item.score_contribution || 0).toFixed(1);
+
         return (
           '<article class="finding-card">' +
             '<div class="finding-top">' +
               '<div class="finding-badges">' +
-                '<span class="severity-badge sev-' + item.severity.toLowerCase() + '">' + item.severity + "</span>" +
-                '<span class="rule-id-pill">' + escapeHtml(item.id) + "</span>" +
-                '<span class="cat-tag">' + escapeHtml(item.category) + "</span>" +
-                (item.fixture ? '<span class="fixture-tag">fixture</span>' : "") +
+                '<span class="severity-badge sev-' + String(item.severity).toLowerCase() + '">' + escapeHtml(sevLabel) + "</span>" +
+                '<span class="rule-id-pill">' + escapeHtml(item.rule_id) + "</span>" +
+                '<span class="cat-tag">' + escapeHtml(item.threat_category) + "</span>" +
+                (item.secret_type ? '<span class="secret-type-tag">' + escapeHtml(item.secret_type) + "</span>" : "") +
+                (item.is_fixture ? '<span class="fixture-tag">fixture</span>' : "") +
               "</div>" +
               '<div class="finding-location-group">' +
-                '<span class="finding-location">' + escapeHtml(item.file) + ":" + item.line + "</span>" +
-                '<span class="file-cat-pill">' + escapeHtml(item.fileCategory) + "</span>" +
-                '<span class="finding-points">+' + item.points.toFixed(1) + " pts</span>" +
+                '<span class="finding-location">' + escapeHtml(item.file) + ":" + Number(item.line || 0) + "</span>" +
+                '<span class="file-cat-pill">' + escapeHtml(item.file_category) + "</span>" +
+                '<span class="finding-points">+' + pts + " pts</span>" +
               "</div>" +
             "</div>" +
-            '<h3 class="finding-title">' + escapeHtml(item.title) + "</h3>" +
+            '<h3 class="finding-title">' + escapeHtml(item.rule_name) + "</h3>" +
             '<div class="evidence-box">' + formatEvidenceHtml(item.evidence) + "</div>" +
             '<div class="remediation-row">' +
               '<span class="remediation-label">修复建议</span>' +
@@ -608,85 +738,203 @@
   }
 
   function renderAllResults() {
-    var data = getActiveDataset();
-    renderGauge(data);
-    renderThreatCategories(data);
-    renderFileCategories(data);
-    renderFilterChips(data);
-    renderFindings(data);
+    if (!state.report) return;
+    renderGauge(state.report);
+    renderThreatCategories(state.report);
+    renderFileCategories(state.report);
+    renderFilterChips(state.report);
+    renderFindings(state.report);
   }
 
   /* ------------------------------------------------------------------------
-     View State Controller (poisoned | clean | scanning)
+     View State Controller (idle | scanning | results)
      ------------------------------------------------------------------------ */
 
-  function setDemoButtonsActive(activeView) {
-    var buttons = document.querySelectorAll(".demo-btn");
-    buttons.forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-demo") === activeView);
-    });
-  }
-
-  function setView(viewName, options) {
-    options = options || {};
-    if (scanTimer) {
-      window.clearTimeout(scanTimer);
-      scanTimer = null;
-    }
-
+  function setView(viewName) {
     state.view = viewName;
     document.body.setAttribute("data-view", viewName);
-    setDemoButtonsActive(viewName);
 
     if (viewName === "scanning") {
+      el.idleStage.hidden = true;
       el.resultsDashboard.hidden = true;
       el.scanningStage.hidden = false;
+      el.scanButton.disabled = true;
       el.scanButtonLabel.textContent = "扫描中…";
-      var targetVal = el.workspacePath.value.trim() || "samples/poisoned-workspace";
-      el.scanningTargetPath.textContent = targetVal;
-      el.scanningProgressFill.style.width = "64%";
       startOrbAnimation();
       return;
     }
 
     stopOrbAnimation();
-    state.lastResultView = viewName === "clean" ? "clean" : "poisoned";
     el.scanningStage.hidden = true;
-    el.resultsDashboard.hidden = false;
+    el.scanButton.disabled = false;
     el.scanButtonLabel.textContent = "一键扫描";
 
-    // Reset filters when switching sample dataset
-    if (!options.keepFilters) {
-      state.severityFilter = "ALL";
-      state.categoryFilter = "ALL";
-      state.searchQuery = "";
-      el.findingsSearch.value = "";
+    if (viewName === "results" && state.report) {
+      el.idleStage.hidden = true;
+      el.resultsDashboard.hidden = false;
+      el.exportMdBtn.disabled = false;
+      el.exportJsonBtn.disabled = false;
+      renderAllResults();
+      return;
     }
 
-    var ds = getActiveDataset();
-    if (!options.keepPath) {
-      el.workspacePath.value = ds.target;
-    }
-
-    renderAllResults();
+    el.resultsDashboard.hidden = true;
+    el.idleStage.hidden = false;
+    el.exportMdBtn.disabled = true;
+    el.exportJsonBtn.disabled = true;
   }
 
-  function runMockScan() {
-    var rawPath = el.workspacePath.value.trim().toLowerCase();
-    var targetView = rawPath.indexOf("clean") !== -1 ? "clean" : "poisoned";
+  /* ------------------------------------------------------------------------
+     Live Backend API Calls (/api/config, /api/scan, /api/export)
+     ------------------------------------------------------------------------ */
+
+  function loadInitialConfig() {
+    return fetch("/api/config", {
+      method: "GET",
+      headers: buildAuthHeaders()
+    })
+      .then(function (resp) {
+        if (!resp.ok) {
+          return resp.json().catch(function () { return {}; }).then(function (data) {
+            throw new Error(data.error || ("HTTP " + resp.status));
+          });
+        }
+        return resp.json();
+      })
+      .then(function (cfg) {
+        if (cfg.version && el.versionBadge) {
+          el.versionBadge.textContent = "v" + cfg.version;
+        }
+        if (cfg.initial_path && !el.workspacePath.value) {
+          el.workspacePath.value = cfg.initial_path;
+        }
+      })
+      .catch(function (err) {
+        showError("会话鉴权或配置加载失败", err.message || "请使用终端输出的完整带 token URL 重新打开页面。");
+      });
+  }
+
+  function runLiveScan() {
+    if (state.isScanning) return;
+
+    var targetPath = el.workspacePath.value.trim();
+    if (!targetPath) {
+      showError("请输入工作区目录路径", "目标路径不能为空，请输入一个存在的本地目录路径。");
+      el.workspacePath.focus();
+      return;
+    }
+
+    var excludes = parseExcludePatterns(el.excludeInput.value);
+    clearError();
+    state.isScanning = true;
+    el.scanningTargetPath.textContent = targetPath;
+    el.scanningProgressFill.style.width = "38%";
     setView("scanning");
-    el.scanningProgressFill.style.width = "32%";
 
-    window.setTimeout(function () {
-      if (state.view === "scanning") {
-        el.scanningProgressFill.style.width = "82%";
+    var progressTick = window.setTimeout(function () {
+      if (state.isScanning) {
+        el.scanningProgressFill.style.width = "84%";
       }
-    }, 650);
+    }, 120);
 
-    scanTimer = window.setTimeout(function () {
-      setView(targetView, { keepPath: true });
-      showToast("样张演示扫描完成（使用本地假数据，TASK-005 将接入真实扫描引擎）");
-    }, 1850);
+    var minVisualMs = reducedMotionQuery.matches ? 0 : 280;
+    var minDelayPromise = new Promise(function (resolve) {
+      window.setTimeout(resolve, minVisualMs);
+    });
+
+    var fetchPromise = fetch("/api/scan", {
+      method: "POST",
+      headers: buildAuthHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({
+        path: targetPath,
+        excludes: excludes
+      })
+    }).then(function (resp) {
+      return resp
+        .json()
+        .catch(function () {
+          return { error: "服务器返回了非 JSON 响应 (HTTP " + resp.status + ")" };
+        })
+        .then(function (data) {
+          if (!resp.ok) {
+            var errMsg = data && data.error ? data.error : ("扫描请求失败 (HTTP " + resp.status + ")");
+            var err = new Error(errMsg);
+            err.status = resp.status;
+            throw err;
+          }
+          return data;
+        });
+    });
+
+    Promise.all([fetchPromise, minDelayPromise])
+      .then(function (results) {
+        var report = results[0];
+        window.clearTimeout(progressTick);
+        el.scanningProgressFill.style.width = "100%";
+        state.isScanning = false;
+        state.report = report;
+        state.severityFilter = "ALL";
+        state.categoryFilter = "ALL";
+        state.searchQuery = "";
+        el.findingsSearch.value = "";
+        setView("results");
+
+        var count = (report.summary && report.summary.total_findings) || 0;
+        var level = report.risk_level || "LOW";
+        var score = report.risk_score || 0;
+        if (count === 0) {
+          showToast("扫描完成：工作区安全通过 (" + score + "/100 " + level + ")");
+        } else {
+          showToast("扫描完成：检出 " + count + " 条命中 · 风险等级 " + level + " (" + score + "/100)");
+        }
+      })
+      .catch(function (err) {
+        window.clearTimeout(progressTick);
+        state.isScanning = false;
+        setView(state.report ? "results" : "idle");
+        var title = err && err.status === 401
+          ? "会话 Token 无效或已失效"
+          : "扫描未能完成";
+        showError(title, (err && err.message) || "无法连接到本地扫描服务。");
+      });
+  }
+
+  function exportReport(format) {
+    if (!state.report) {
+      showToast("请先执行一次扫描，再导出报告");
+      return;
+    }
+
+    var endpoint = "/api/export?format=" + encodeURIComponent(format);
+    fetch(endpoint, {
+      method: "GET",
+      headers: buildAuthHeaders()
+    })
+      .then(function (resp) {
+        if (!resp.ok) {
+          return resp.json().catch(function () { return {}; }).then(function (data) {
+            throw new Error(data.error || ("导出失败 (HTTP " + resp.status + ")"));
+          });
+        }
+        return resp.blob();
+      })
+      .then(function (blob) {
+        var filename = format === "json" ? "crossguard-report.json" : "crossguard-report.md";
+        var url = window.URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          window.URL.revokeObjectURL(url);
+        }, 1000);
+        showToast("已导出 " + filename);
+      })
+      .catch(function (err) {
+        showError("导出报告失败", (err && err.message) || "请重试导出。");
+      });
   }
 
   /* ------------------------------------------------------------------------
@@ -698,27 +946,25 @@
       applyTheme(state.theme === "dark" ? "light" : "dark", true);
     });
 
-    el.scanForm.addEventListener("submit", function (evt) {
-      evt.preventDefault();
-      if (state.view === "scanning") {
-        setView(state.lastResultView, { keepPath: true });
-        return;
-      }
-      runMockScan();
+    el.errorBannerClose.addEventListener("click", function () {
+      clearError();
     });
 
-    // Exclude preset chips
+    el.scanForm.addEventListener("submit", function (evt) {
+      evt.preventDefault();
+      runLiveScan();
+    });
+
     document.querySelectorAll(".preset-chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
         el.excludeInput.value = chip.getAttribute("data-exclude") || "";
-        showToast("已填充 --exclude 示例模式（样张占位演示）");
+        showToast("已填充 --exclude 排除规则");
       });
     });
 
-    // Interactive threat bar click -> toggle category filter
     el.threatBars.addEventListener("click", function (evt) {
       var btn = evt.target.closest(".threat-bar-item");
-      if (!btn) return;
+      if (!btn || !state.report) return;
       var code = btn.getAttribute("data-cat");
       state.categoryFilter = state.categoryFilter === code ? "ALL" : code;
       renderAllResults();
@@ -729,25 +975,26 @@
       renderAllResults();
     });
 
-    // Severity & category filter chips
     el.severityChips.addEventListener("click", function (evt) {
       var chip = evt.target.closest("[data-sev-chip]");
-      if (!chip) return;
+      if (!chip || !state.report) return;
       state.severityFilter = chip.getAttribute("data-sev-chip");
       renderAllResults();
     });
 
     el.categoryChips.addEventListener("click", function (evt) {
       var chip = evt.target.closest("[data-cat-chip]");
-      if (!chip) return;
+      if (!chip || !state.report) return;
       state.categoryFilter = chip.getAttribute("data-cat-chip");
       renderAllResults();
     });
 
     el.findingsSearch.addEventListener("input", function () {
       state.searchQuery = el.findingsSearch.value;
-      renderFilterChips(getActiveDataset());
-      renderFindings(getActiveDataset());
+      if (state.report) {
+        renderFilterChips(state.report);
+        renderFindings(state.report);
+      }
     });
 
     function resetAllFilters() {
@@ -761,24 +1008,15 @@
     el.resetFiltersBtn.addEventListener("click", resetAllFilters);
     el.clearFilterEmptyBtn.addEventListener("click", resetAllFilters);
 
-    // Export placeholder buttons
     el.exportMdBtn.addEventListener("click", function () {
-      showToast("样张演示：Markdown 报告导出占位（将在 TASK-005 接入真实引擎后生成完整 .md 文件）");
+      exportReport("markdown");
     });
     el.exportJsonBtn.addEventListener("click", function () {
-      showToast("样张演示：JSON 报告导出占位（将在 TASK-005 接入真实引擎后生成完整 .json 文件）");
-    });
-
-    // Demo corner dock switcher
-    document.querySelectorAll(".demo-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var target = btn.getAttribute("data-demo");
-        setView(target);
-      });
+      exportReport("json");
     });
   }
 
-  function applyQueryOverrides() {
+  function init() {
     var params = new URLSearchParams(window.location.search);
     var themeParam = params.get("theme");
     if (themeParam === "light" || themeParam === "dark") {
@@ -787,26 +1025,12 @@
       applyTheme(readStoredTheme(), false);
     }
 
-    var demoParam = params.get("demo");
-    if (demoParam === "clean" || demoParam === "scanning" || demoParam === "poisoned") {
-      setView(demoParam);
-    } else {
-      setView("poisoned");
-    }
-
-    // Optional visual preview hooks for reproducible verification screenshots
-    if (params.get("focus") === "path") {
-      el.workspacePath.focus();
-    }
-    if (params.get("metal") === "lit" && !reducedMotionQuery.matches) {
-      el.metalTitle.style.setProperty("--mx", "96px");
-      el.metalTitle.style.setProperty("--my", "12px");
-      el.metalTitle.style.setProperty("--irid-shift", "48%");
-      el.metalTitle.classList.add("is-lit");
-    }
+    bootstrapSessionToken();
+    initMetalTitle();
+    bindEvents();
+    setView("idle");
+    loadInitialConfig();
   }
 
-  initMetalTitle();
-  bindEvents();
-  applyQueryOverrides();
+  init();
 })();

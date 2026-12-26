@@ -53,7 +53,19 @@ If you already scan MCP servers with Cisco `mcp-scanner` or Ramparts, or vet ski
 
 Requires **Python 3.10+**. Zero third-party runtime dependencies (pure Python standard library).
 
-### From source (recommended while v0.1 is pre-PyPI)
+### From PyPI
+
+```bash
+pip install crossagent-guard
+```
+
+Or with `pipx` (isolated CLI environment):
+
+```bash
+pipx install crossagent-guard
+```
+
+### From source
 
 ```bash
 git clone https://github.com/Grey1ng/crossagent-guard.git
@@ -61,19 +73,11 @@ cd crossagent-guard
 pip install -e .
 ```
 
-Or with `pipx` (isolated CLI environment):
-
-```bash
-pipx install git+https://github.com/Grey1ng/crossagent-guard.git
-```
-
-> **Note on PyPI:** `crossagent-guard` v0.1 is not yet published to PyPI. Once released publicly, standard installation will be `pip install crossagent-guard` / `pipx install crossagent-guard`.
-
 Verify installation:
 
 ```bash
 crossguard --version
-# crossguard 0.1.0
+# crossguard 0.2.0
 ```
 
 ---
@@ -206,6 +210,43 @@ crossguard scan ./my-repo --fail-on critical
 # Exclude test fixtures, docs, or generated directories (repeatable)
 crossguard scan . --exclude "samples/**" --exclude "docs/**" --exclude "tests/**"
 ```
+
+---
+
+## Local Web UI (`crossguard ui`)
+
+Starting in **v0.2.0**, CrossAgent Guard includes a zero-dependency local Web dashboard powered by Python's standard library `ThreadingHTTPServer` and native HTML/CSS/Canvas (no external web frameworks, no CDN, zero outbound network requests).
+
+```bash
+# Launch local Web UI on 127.0.0.1 with an OS-assigned port and auto-open browser
+crossguard ui
+
+# Pre-fill a workspace directory path and print URL without opening a browser
+crossguard ui ./samples/poisoned-workspace --port 8765 --no-open
+```
+
+Key capabilities:
+- **Interactive dashboard**: risk gauge (`0–100` with Severity Floor), 6-category threat distribution with click-to-filter linkage, 7-category file inventory cards, keyword/severity/category filtering, and one-click Markdown / JSON report export.
+- **Dark & light themes**: defaults to dark mode with WCAG-tuned light mode toggle and `prefers-reduced-motion` support.
+- **Local Web Security 4-Piece Suite**:
+  1. **Loopback-only binding**: hardcoded to `127.0.0.1` (never `0.0.0.0`) with an ephemeral port by default.
+  2. **Host & Origin validation**: strictly allows `127.0.0.1` / `localhost` (preventing DNS rebinding) and rejects cross-origin API requests.
+  3. **Per-session CSPRNG token**: generated via `secrets.token_urlsafe(32)` and checked in constant time across page entry and every API endpoint (`401` when missing or invalid).
+  4. **Static asset containment & strict headers**: canonicalizes and blocks path traversal / symlink escapes inside `webui/`, exposes no arbitrary file read endpoint, and enforces `Content-Security-Policy: default-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY`.
+
+### Screenshots (Real Engine Scans)
+
+**Dark Mode — Poisoned Fixture Workspace (`100/100 CRITICAL`, 25 findings, zero raw secret exposure):**
+
+![CrossAgent Guard Web UI Dark Mode Poisoned Scan](docs/checkpoints/task-005/01-dark-poisoned.png)
+
+**Dark Mode — Clean Workspace (`0/100 LOW`, 12 classified files, 0 findings):**
+
+![CrossAgent Guard Web UI Dark Mode Clean Scan](docs/checkpoints/task-005/02-dark-clean.png)
+
+**Light Mode — Poisoned Fixture Workspace:**
+
+![CrossAgent Guard Web UI Light Mode Poisoned Scan](docs/checkpoints/task-005/03-light-poisoned.png)
 
 ---
 
