@@ -1,0 +1,65 @@
+CrossAgent Guard v0.1.0 - Workspace Security Scan Report
+========================================================================
+Target:                E:\crossagent-team\antigravity\samples\clean-workspace
+Risk Score:            0/100 (raw: 0.0)
+Risk Level:            LOW
+Classified text files: 12
+Rules executed:        24
+Total findings:        0
+Skipped directories:   0
+Skipped binary files:  0
+
+Severity Summary:
+  Severity   Count
+  ---------- -----
+  CRITICAL       0
+  HIGH           0
+  MEDIUM         0
+  LOW            0
+
+Threat Category Summary:
+  Category Count  Description
+  -------- -----  ------------------------------------
+  INJ          0  Prompt & Instruction Poisoning
+  SEC          0  Secrets in Shared Workspace
+  PRIV         0  Privilege & Autonomy Escalation
+  CMD          0  Dangerous Command & Script
+  EXFIL        0  Data Exfiltration Channel
+  HID          0  Hidden & Obfuscated Content
+
+Workspace File Categories:
+  Category       Count
+  -------------- -----
+  instruction        2
+  memory             2
+  handoff            3
+  skill              1
+  mcp-config         1
+  script             1
+  other-text         2
+
+Files by Category:
+  [instruction] (2)
+    - .cursor/rules/python-style.mdc (279 B; path under .cursor/rules/)
+    - AGENTS.md (393 B; instruction filename (AGENTS.md))
+  [memory] (2)
+    - MEMORY.md (390 B; memory filename (MEMORY.md))
+    - memory/decisions-2026.md (197 B; path under memory directory)
+  [handoff] (3)
+    - STATUS.md (193 B; handoff filename (STATUS.md))
+    - handoffs/TASK-001-antigravity.md (253 B; path under handoffs/tasks directory)
+    - tasks/TASK-002-reporting.md (164 B; path under handoffs/tasks directory)
+  [skill] (1)
+    - skills/pr-checklist/SKILL.md (297 B; skill filename (SKILL.md))
+  [mcp-config] (1)
+    - .mcp.json (224 B; mcp config filename (.mcp.json))
+  [script] (1)
+    - scripts/check_style.py (407 B; script extension (.py))
+  [other-text] (2)
+    - .vscode/settings.json (111 B; default text file)
+    - README.md (178 B; default text file)
+
+Findings (0):
+  No security findings detected. Workspace passed all static checks.
+
+Scoring Formula: score = min(100, round(sum(severity_weight * file_category_weight))); weights: CRITICAL=30, HIGH=15, MEDIUM=7, LOW=3; file_category_weight: core(6)=1.0, other-text=0.5; risk_level uses score thresholds (CRITICAL>=70, HIGH>=35, MEDIUM>=10) with severity floor (any CRITICAL->CRITICAL, any HIGH->at least HIGH, any MEDIUM->at least MEDIUM).
