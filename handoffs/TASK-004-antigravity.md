@@ -2,6 +2,7 @@
 
 - **任务单**：`tasks/TASK-004-GUI样张.md`
 - **分支**：`task-004-gui-mockup`
+- **PR**：`https://github.com/Grey1ng/crossagent-guard/pull/4`
 - **日期**：2026-12-26
 - **模式**：单智能体执行，严格零第三方依赖、离线可开、零外部请求，未改动 `cli/engine/rules/reporter/walker` 及任何白名单外文件
 
