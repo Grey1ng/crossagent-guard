@@ -8,12 +8,13 @@
 - 形态：本地目录 + CLI，Python，命令名 `crossguard`。
 - v0.1：小而完整。扫 AGENTS.md 类指令文件、共享记忆、handoffs、skills、MCP 配置；20–30 条规则；终端 + JSON/Markdown 报告；风险评分；正常/毒化样本集 + 自动化测试；README 演示；pip 安装；CI。
 - 发布：私有开发，v0.1 完成再公开；README 英文为主附中文。禁止裸发。
-- 执行：全走五工具派单，用户只看检查点；每检查点附答辩题，用户背到能答才算过。
-- 节奏：现在开工与课设期末并行；课设期末优先，冲突自动让路；每周最多两个检查点。
+- 执行：全走五工具派单，用户只看检查点；学习方式为秘书讲清原理和技巧 + 学习工作台（《CrossAgent Guard 学习工作台》），不做简答题背诵。
+- 节奏：现在开工与课设期末并行；课设期末优先，冲突自动让路；每周最多两个检查点。2026-12-26 下午至 12-27 约 11:35 Antigravity 额度消耗权重最高（Gemini 周额度重置前），新派单默认 Neon 高思考。
 
 ## 当前
-- TASK-001（威胁模型 + 规则目录 + CLI 骨架 + 样本靶子）已备好，待用户粘贴派单给 Qoder。
-- 仓库：私有。VM 副本 ~/workspace/projects/crossagent-guard。
+- TASK-001 已完成并合并 main（PR #1，Antigravity 执行：威胁模型、24 条规则目录、CLI 分类骨架、双样本、46 测试全绿）。
+- TASK-002（24 条规则引擎 + 脱敏 + 风险评分 + Markdown 报告 + CI 退出码）任务单已备好，派 Antigravity · Gemini Neon · 高思考，待用户粘贴派单。
+- 仓库：私有。VM 副本 ~/workspace/projects/crossagent-guard，用户副本 E:\crossagent-team\antigravity。
 
 ## 待拍板
-- 无。下一个检查点：TASK-001 验收（跑演示 + 答 3 题）。
+- 无。下一个检查点：TASK-002 验收（秘书审 PR + 用户跑双样本演示），之后更新学习工作台追加规则引擎章节。
