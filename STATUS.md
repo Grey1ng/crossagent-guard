@@ -19,4 +19,4 @@
 
 ## 待拍板
 - 公开时机已拍板并执行：2026-12-26 静默公开仓库、PyPI trusted publishing 发布 crossagent-guard 0.1.0 成功（秘书已验证 pip install 与 crossguard 扫描），GitHub Release v0.1.0 已建。考完试（2027-01-18 后）再正式推广，推广物料考前备。学习工作台共 7 章。
-- GUI（2026-12-26 grill 定版）：本地 Web 界面 crossguard ui，核心版功能，深浅双主题默认深色，零依赖原生前端，动效三件套（流光边框/粒子思考球/液态金属标题，原生复刻不引库）；先样张确认再接引擎，做完发 0.2.0。TASK-004 样张已完成并合并 main（PR #4，用户确认对味；CI 自扫已 exclude webui/mock-data.js，三版本全绿）。TASK-005 接引擎任务单已备，派 Antigravity · Gemini Neon · 高思考待粘贴，合并后秘书打 tag + Release 发 0.2.0。
+- GUI（2026-12-26 grill 定版）：本地 Web 界面 crossguard ui，核心版功能，深浅双主题默认深色，零依赖原生前端，动效三件套（流光边框/粒子思考球/液态金属标题，原生复刻不引库）；先样张确认再接引擎，做完发 0.2.0。TASK-004 样张已完成并合并 main（PR #4，用户确认对味；CI 自扫已 exclude webui/mock-data.js，三版本全绿）。TASK-005 已完成并合并 main（PR #5，150 测试全绿，本地 Web 安全四件套经秘书实测：无 token 401、坏 Host 403），v0.2.0 已发布 PyPI 并验证 pip install 与 crossguard ui 可用。
