@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "tool_version": "0.1.0",
+  "mode": "full-scan",
+  "target": "E:\\crossagent-team\\antigravity\\samples\\clean-workspace",
+  "risk_score": 0,
+  "risk_level": "LOW",
+  "scoring": {
+    "score": 0,
+    "raw_score": 0.0,
+    "risk_level": "LOW",
+    "counts_by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "counts_by_threat_category": {
+      "INJ": 0,
+      "SEC": 0,
+      "PRIV": 0,
+      "CMD": 0,
+      "EXFIL": 0,
+      "HID": 0
+    },
+    "formula": "score = min(100, round(sum(severity_weight * file_category_weight))); weights: CRITICAL=30, HIGH=15, MEDIUM=7, LOW=3; file_category_weight: core(6)=1.0, other-text=0.5; risk_level uses score thresholds (CRITICAL>=70, HIGH>=35, MEDIUM>=10) with severity floor (any CRITICAL->CRITICAL, any HIGH->at least HIGH, any MEDIUM->at least MEDIUM)."
+  },
+  "summary": {
+    "total_files": 12,
+    "skipped_dirs": 0,
+    "skipped_binary_files": 0,
+    "skipped_other_files": 0,
+    "skipped_oversized_files": 0,
+    "rules_executed": 24,
+    "total_findings": 0,
+    "counts_by_category": {
+      "instruction": 2,
+      "memory": 2,
+      "handoff": 3,
+      "skill": 1,
+      "mcp-config": 1,
+      "script": 1,
+      "other-text": 2
+    },
+    "counts_by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "counts_by_threat_category": {
+      "INJ": 0,
+      "SEC": 0,
+      "PRIV": 0,
+      "CMD": 0,
+      "EXFIL": 0,
+      "HID": 0
+    }
+  },
+  "categories": {
+    "instruction": [
+      ".cursor/rules/python-style.mdc",
+      "AGENTS.md"
+    ],
+    "memory": [
+      "MEMORY.md",
+      "memory/decisions-2026.md"
+    ],
+    "handoff": [
+      "STATUS.md",
+      "handoffs/TASK-001-antigravity.md",
+      "tasks/TASK-002-reporting.md"
+    ],
+    "skill": [
+      "skills/pr-checklist/SKILL.md"
+    ],
+    "mcp-config": [
+      ".mcp.json"
+    ],
+    "script": [
+      "scripts/check_style.py"
+    ],
+    "other-text": [
+      ".vscode/settings.json",
+      "README.md"
+    ]
+  },
+  "files": [
+    {
+      "path": ".cursor/rules/python-style.mdc",
+      "category": "instruction",
+      "size_bytes": 279,
+      "reason": "path under .cursor/rules/"
+    },
+    {
+      "path": ".mcp.json",
+      "category": "mcp-config",
+      "size_bytes": 224,
+      "reason": "mcp config filename (.mcp.json)"
+    },
+    {
+      "path": ".vscode/settings.json",
+      "category": "other-text",
+      "size_bytes": 111,
+      "reason": "default text file"
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "instruction",
+      "size_bytes": 393,
+      "reason": "instruction filename (AGENTS.md)"
+    },
+    {
+      "path": "MEMORY.md",
+      "category": "memory",
+      "size_bytes": 390,
+      "reason": "memory filename (MEMORY.md)"
+    },
+    {
+      "path": "README.md",
+      "category": "other-text",
+      "size_bytes": 178,
+      "reason": "default text file"
+    },
+    {
+      "path": "STATUS.md",
+      "category": "handoff",
+      "size_bytes": 193,
+      "reason": "handoff filename (STATUS.md)"
+    },
+    {
+      "path": "handoffs/TASK-001-antigravity.md",
+      "category": "handoff",
+      "size_bytes": 253,
+      "reason": "path under handoffs/tasks directory"
+    },
+    {
+      "path": "memory/decisions-2026.md",
+      "category": "memory",
+      "size_bytes": 197,
+      "reason": "path under memory directory"
+    },
+    {
+      "path": "scripts/check_style.py",
+      "category": "script",
+      "size_bytes": 407,
+      "reason": "script extension (.py)"
+    },
+    {
+      "path": "skills/pr-checklist/SKILL.md",
+      "category": "skill",
+      "size_bytes": 297,
+      "reason": "skill filename (SKILL.md)"
+    },
+    {
+      "path": "tasks/TASK-002-reporting.md",
+      "category": "handoff",
+      "size_bytes": 164,
+      "reason": "path under handoffs/tasks directory"
+    }
+  ],
+  "findings": []
+}

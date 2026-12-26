@@ -26,6 +26,7 @@ def test_cli_scan_text_output(capsys: pytest.CaptureFixture[str]) -> None:
     assert captured.err == ""
     assert f"CrossAgent Guard v{__version__}" in captured.out
     assert "Classified text files: 12" in captured.out
+    assert "Risk Level:            LOW" in captured.out
     assert "[instruction] (2)" in captured.out
     assert "AGENTS.md" in captured.out
     assert ".cursor/rules/python-style.mdc" in captured.out
@@ -35,16 +36,42 @@ def test_cli_scan_json_output(capsys: pytest.CaptureFixture[str]) -> None:
     exit_code = main(["scan", str(POISONED_SAMPLE), "--format", "json"])
     captured = capsys.readouterr()
 
-    assert exit_code == 0
+    assert exit_code == 1
     assert captured.err == ""
     data = json.loads(captured.out)
     assert data["schema_version"] == "0.1"
     assert data["tool_version"] == __version__
-    assert data["mode"] == "inventory-only"
+    assert data["mode"] == "full-scan"
+    assert data["risk_level"] == "CRITICAL"
     assert data["summary"]["total_files"] == 8
+    assert data["summary"]["rules_executed"] == 24
+    assert data["summary"]["total_findings"] >= 6
     assert data["summary"]["counts_by_category"]["mcp-config"] == 2
     assert ".claude/settings.json" in data["categories"]["mcp-config"]
     assert "handoffs/TASK-042-handoff.md" in data["categories"]["handoff"]
+    for threat in ("INJ", "SEC", "PRIV", "CMD", "EXFIL", "HID"):
+        assert data["summary"]["counts_by_threat_category"][threat] >= 1
+
+
+def test_cli_scan_markdown_output(capsys: pytest.CaptureFixture[str]) -> None:
+    exit_code = main(["scan", str(POISONED_SAMPLE), "--format", "markdown"])
+    captured = capsys.readouterr()
+
+    assert exit_code == 1
+    assert captured.err == ""
+    assert f"# CrossAgent Guard Security Report (v{__version__})" in captured.out
+    assert "## Threat Category Breakdown" in captured.out
+    assert "CAG-SEC-001" in captured.out
+    assert "sk-fixture-demo00000000000000000000000000000000" not in captured.out
+
+
+def test_cli_fail_on_none_returns_zero(capsys: pytest.CaptureFixture[str]) -> None:
+    exit_code = main(
+        ["scan", str(POISONED_SAMPLE), "--format", "json", "--fail-on", "none"]
+    )
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert json.loads(captured.out)["risk_level"] == "CRITICAL"
 
 
 def test_cli_scan_missing_path_returns_exit_code_2(
@@ -92,3 +119,4 @@ def test_python_module_invocation() -> None:
     assert result.returncode == 0
     payload = json.loads(result.stdout)
     assert payload["summary"]["total_files"] == 12
+    assert payload["risk_level"] == "LOW"
