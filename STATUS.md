@@ -18,4 +18,4 @@
 - 仓库：私有。VM 副本 ~/workspace/projects/crossagent-guard，用户副本 E:\crossagent-team\antigravity。
 
 ## 待拍板
-- 公开时机已拍板：2026-12-26 静默公开仓库（已执行，含描述与 topics），PyPI 走 trusted publishing（publish.yml 已备，待用户在 PyPI 配置 pending publisher 后触发），考完试（2027-01-18 后）再正式推广。学习工作台共 7 章。
+- 公开时机已拍板并执行：2026-12-26 静默公开仓库、PyPI trusted publishing 发布 crossagent-guard 0.1.0 成功（秘书已验证 pip install 与 crossguard 扫描），GitHub Release v0.1.0 已建。考完试（2027-01-18 后）再正式推广，推广物料考前备。学习工作台共 7 章。
