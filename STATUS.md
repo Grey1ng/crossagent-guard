@@ -18,4 +18,4 @@
 - 仓库：私有。VM 副本 ~/workspace/projects/crossagent-guard，用户副本 E:\crossagent-team\antigravity。
 
 ## 待拍板
-- 公开时机待用户拍板（静默公开+考后推广 / 立刻推广 / 考后一次性 / 继续私有）。学习工作台已追加规则引擎章节共 7 章。
+- 公开时机已拍板：2026-12-26 静默公开仓库（已执行，含描述与 topics），PyPI 走 trusted publishing（publish.yml 已备，待用户在 PyPI 配置 pending publisher 后触发），考完试（2027-01-18 后）再正式推广。学习工作台共 7 章。
