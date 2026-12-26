@@ -1,0 +1,388 @@
+﻿$ python -m build --outdir <scratch>/dist .
+python.exe : * Creating isolated environment: venv+pip...
+At line:17 char:5
++     & "$buildVenv\Scripts\python.exe" -m build --outdir $distDir . 2> ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (* Creating isol...nt: venv+pip...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+* Installing packages in isolated environment:
+  - setuptools>=61.0
+  - wheel
+* Getting build dependencies for sdist...
+running egg_info
+writing src\crossagent_guard.egg-info\PKG-INFO
+writing dependency_links to src\crossagent_guard.egg-info\dependency_links.txt
+writing entry points to src\crossagent_guard.egg-info\entry_points.txt
+writing top-level names to src\crossagent_guard.egg-info\top_level.txt
+reading manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.licens
+e-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building sdist...
+running sdist
+running egg_info
+writing src\crossagent_guard.egg-info\PKG-INFO
+writing dependency_links to src\crossagent_guard.egg-info\dependency_links.txt
+writing entry points to src\crossagent_guard.egg-info\entry_points.txt
+writing top-level names to src\crossagent_guard.egg-info\top_level.txt
+reading manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+running check
+creating crossagent_guard-0.2.0
+creating crossagent_guard-0.2.0\src\crossagent_guard
+creating crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+creating crossagent_guard-0.2.0\src\crossagent_guard\rules
+creating crossagent_guard-0.2.0\src\crossagent_guard\webui
+creating crossagent_guard-0.2.0\tests
+copying files to crossagent_guard-0.2.0...
+copying LICENSE -> crossagent_guard-0.2.0
+copying README.md -> crossagent_guard-0.2.0
+copying pyproject.toml -> crossagent_guard-0.2.0
+copying src\crossagent_guard\__init__.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\__main__.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\classifier.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\cli.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\engine.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\models.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\redactor.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\reporter.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\scoring.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\server.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard\walker.py -> crossagent_guard-0.2.0\src\crossagent_guard
+copying src\crossagent_guard.egg-info\PKG-INFO -> crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+copying src\crossagent_guard.egg-info\SOURCES.txt -> crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+copying src\crossagent_guard.egg-info\dependency_links.txt -> crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+copying src\crossagent_guard.egg-info\entry_points.txt -> crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+copying src\crossagent_guard.egg-info\top_level.txt -> crossagent_guard-0.2.0\src\crossagent_guard.egg-info
+copying src\crossagent_guard\rules\__init__.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\base.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\cmd.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\exfil.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\hid.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\inj.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\priv.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\rules\sec.py -> crossagent_guard-0.2.0\src\crossagent_guard\rules
+copying src\crossagent_guard\webui\app.js -> crossagent_guard-0.2.0\src\crossagent_guard\webui
+copying src\crossagent_guard\webui\index.html -> crossagent_guard-0.2.0\src\crossagent_guard\webui
+copying src\crossagent_guard\webui\styles.css -> crossagent_guard-0.2.0\src\crossagent_guard\webui
+copying tests\test_classifier.py -> crossagent_guard-0.2.0\tests
+copying tests\test_cli.py -> crossagent_guard-0.2.0\tests
+copying tests\test_redactor.py -> crossagent_guard-0.2.0\tests
+copying tests\test_rules.py -> crossagent_guard-0.2.0\tests
+copying tests\test_scoring_and_samples.py -> crossagent_guard-0.2.0\tests
+copying tests\test_server.py -> crossagent_guard-0.2.0\tests
+copying tests\test_walker.py -> crossagent_guard-0.2.0\tests
+Writing crossagent_guard-0.2.0\setup.cfg
+Creating tar archive
+removing 'crossagent_guard-0.2.0' (and everything under it)
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.licens
+e-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - setuptools>=61.0
+  - wheel
+* Getting build dependencies for wheel...
+running egg_info
+writing src\crossagent_guard.egg-info\PKG-INFO
+writing dependency_links to src\crossagent_guard.egg-info\dependency_links.txt
+writing entry points to src\crossagent_guard.egg-info\entry_points.txt
+writing top-level names to src\crossagent_guard.egg-info\top_level.txt
+reading manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.licens
+e-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Installed build dependency versions:
+  - setuptools==84.2.1
+  - wheel==0.48.0
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build\lib\crossagent_guard
+copying src\crossagent_guard\classifier.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\cli.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\engine.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\models.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\redactor.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\reporter.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\scoring.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\server.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\walker.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\__init__.py -> build\lib\crossagent_guard
+copying src\crossagent_guard\__main__.py -> build\lib\crossagent_guard
+creating build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\base.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\cmd.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\exfil.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\hid.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\inj.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\priv.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\sec.py -> build\lib\crossagent_guard\rules
+copying src\crossagent_guard\rules\__init__.py -> build\lib\crossagent_guard\rules
+running egg_info
+writing src\crossagent_guard.egg-info\PKG-INFO
+writing dependency_links to src\crossagent_guard.egg-info\dependency_links.txt
+writing entry points to src\crossagent_guard.egg-info\entry_points.txt
+writing top-level names to src\crossagent_guard.egg-info\top_level.txt
+reading manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file 'src\crossagent_guard.egg-info\SOURCES.txt'
+creating build\lib\crossagent_guard\webui
+copying src\crossagent_guard\webui\index.html -> build\lib\crossagent_guard\webui
+copying src\crossagent_guard\webui\styles.css -> build\lib\crossagent_guard\webui
+copying src\crossagent_guard\webui\app.js -> build\lib\crossagent_guard\webui
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\crossagent_guard
+copying build\lib\crossagent_guard\classifier.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\cli.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\engine.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\models.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\redactor.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\reporter.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+creating build\bdist.win-amd64\wheel\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\base.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\cmd.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\exfil.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\hid.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\inj.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\priv.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\sec.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\rules\__init__.py -> build\bdist.win-amd64\wheel\.\crossagent_guard\rules
+copying build\lib\crossagent_guard\scoring.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\server.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\walker.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+creating build\bdist.win-amd64\wheel\crossagent_guard\webui
+copying build\lib\crossagent_guard\webui\app.js -> build\bdist.win-amd64\wheel\.\crossagent_guard\webui
+copying build\lib\crossagent_guard\webui\index.html -> build\bdist.win-amd64\wheel\.\crossagent_guard\webui
+copying build\lib\crossagent_guard\webui\styles.css -> build\bdist.win-amd64\wheel\.\crossagent_guard\webui
+copying build\lib\crossagent_guard\__init__.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+copying build\lib\crossagent_guard\__main__.py -> build\bdist.win-amd64\wheel\.\crossagent_guard
+running install_egg_info
+Copying src\crossagent_guard.egg-info to build\bdist.win-amd64\wheel\.\crossagent_guard-0.2.0-py3.11.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\crossagent_guard-0.2.0.dist-info\WHEEL
+creating 'C:\\Users\\22748\\.gemini\\antigravity\\brain\\199d1c22-9a65-4df9-9d00-e4261152acfc\\scratch\\dist\\.tmp-hdcb7hh3\\crossagent_guard-0.2.0-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'crossagent_guard/__init__.py'
+adding 'crossagent_guard/__main__.py'
+adding 'crossagent_guard/classifier.py'
+adding 'crossagent_guard/cli.py'
+adding 'crossagent_guard/engine.py'
+adding 'crossagent_guard/models.py'
+adding 'crossagent_guard/redactor.py'
+adding 'crossagent_guard/reporter.py'
+adding 'crossagent_guard/scoring.py'
+adding 'crossagent_guard/server.py'
+adding 'crossagent_guard/walker.py'
+adding 'crossagent_guard/rules/__init__.py'
+adding 'crossagent_guard/rules/base.py'
+adding 'crossagent_guard/rules/cmd.py'
+adding 'crossagent_guard/rules/exfil.py'
+adding 'crossagent_guard/rules/hid.py'
+adding 'crossagent_guard/rules/inj.py'
+adding 'crossagent_guard/rules/priv.py'
+adding 'crossagent_guard/rules/sec.py'
+adding 'crossagent_guard/webui/app.js'
+adding 'crossagent_guard/webui/index.html'
+adding 'crossagent_guard/webui/styles.css'
+adding 'crossagent_guard-0.2.0.dist-info/licenses/LICENSE'
+adding 'crossagent_guard-0.2.0.dist-info/METADATA'
+adding 'crossagent_guard-0.2.0.dist-info/WHEEL'
+adding 'crossagent_guard-0.2.0.dist-info/entry_points.txt'
+adding 'crossagent_guard-0.2.0.dist-info/top_level.txt'
+adding 'crossagent_guard-0.2.0.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.licens
+e-files`. (Both options available on setuptools>=77.0.0).
+
+        By 2027-Feb-18, you need to update your project and remove deprecated calls
+        or your builds will no longer be supported.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+WARNING License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+Successfully built crossagent_guard-0.2.0.tar.gz and crossagent_guard-0.2.0-py3-none-any.whl
+
+=== WHEEL FILE ===
+crossagent_guard-0.2.0-py3-none-any.whl
+=== WHEEL CONTENTS ===
+crossagent_guard-0.2.0.dist-info/METADATA
+crossagent_guard-0.2.0.dist-info/RECORD
+crossagent_guard-0.2.0.dist-info/WHEEL
+crossagent_guard-0.2.0.dist-info/entry_points.txt
+crossagent_guard-0.2.0.dist-info/licenses/LICENSE
+crossagent_guard-0.2.0.dist-info/top_level.txt
+crossagent_guard/__init__.py
+crossagent_guard/__main__.py
+crossagent_guard/classifier.py
+crossagent_guard/cli.py
+crossagent_guard/engine.py
+crossagent_guard/models.py
+crossagent_guard/redactor.py
+crossagent_guard/reporter.py
+crossagent_guard/rules/__init__.py
+crossagent_guard/rules/base.py
+crossagent_guard/rules/cmd.py
+crossagent_guard/rules/exfil.py
+crossagent_guard/rules/hid.py
+crossagent_guard/rules/inj.py
+crossagent_guard/rules/priv.py
+crossagent_guard/rules/sec.py
+crossagent_guard/scoring.py
+crossagent_guard/server.py
+crossagent_guard/walker.py
+crossagent_guard/webui/app.js
+crossagent_guard/webui/index.html
+crossagent_guard/webui/styles.css
+WHEEL WEBUI VERIFICATION: OK
+
+=== CLEAN VENV PIP INSTALL & UI SMOKE TEST ===
+crossguard 0.2.0
+INSTALLED WHEEL UI SMOKE TEST: OK (status=200, clean_files=12, score=0)

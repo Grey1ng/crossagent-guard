@@ -840,6 +840,14 @@ body[data-view="scanning"] .beam-shell .input-prefix-icon {
   transition: stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.gauge-arc.is-high {
+  stroke: url(#gauge-grad-high);
+}
+
+.gauge-arc.is-medium {
+  stroke: url(#gauge-grad-medium);
+}
+
 .gauge-arc.is-low {
   stroke: url(#gauge-grad-low);
 }
@@ -1584,64 +1592,139 @@ body[data-view="scanning"] .beam-shell .input-prefix-icon {
 }
 
 /* ==========================================================================
-   Demo State Switcher Dock & Toast
+   Error Banner, Idle Stage & Live States
    ========================================================================== */
 
-.demo-dock {
-  position: fixed;
-  right: 20px;
-  bottom: 18px;
-  z-index: 50;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 999px;
-  background: var(--surface-1);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-dock);
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.demo-tag {
-  padding: 2px 7px;
-  border-radius: 999px;
+.error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--sev-critical-border);
+  background: var(--sev-critical-bg);
+  color: var(--text-primary);
+}
+
+.error-banner-icon {
+  color: var(--sev-critical);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.error-banner-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.error-banner-message {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.idle-stage {
+  padding: 40px 26px;
+}
+
+.idle-stage-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.idle-emblem {
+  color: var(--accent);
+}
+
+.idle-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.idle-desc {
+  margin: 0;
+  max-width: 620px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.idle-cards {
+  width: 100%;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.idle-card {
+  padding: 15px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.idle-card-kicker {
   font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: 0.08em;
   color: var(--accent);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
 }
 
-.demo-btn {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 550;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.demo-btn:hover {
+.idle-card strong {
+  font-size: 14px;
   color: var(--text-primary);
-  background: var(--surface-2);
 }
 
-.demo-btn.is-active {
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 650;
+.idle-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
+
+.secret-type-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sev-high);
+  background: var(--sev-high-bg);
+  border: 1px solid var(--sev-high-border);
+}
+
+/* ==========================================================================
+   Toast Notification
+   ========================================================================== */
 
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 72px;
+  bottom: 24px;
   transform: translateX(-50%);
   z-index: 60;
   max-width: 560px;
@@ -1691,14 +1774,9 @@ body[data-view="scanning"] .beam-shell .input-prefix-icon {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .scanning-meta-grid {
+  .scanning-meta-grid,
+  .idle-cards {
     grid-template-columns: 1fr;
-  }
-
-  .demo-dock {
-    right: 12px;
-    left: 12px;
-    justify-content: center;
   }
 }
 

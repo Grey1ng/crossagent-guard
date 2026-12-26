@@ -183,3 +183,33 @@ def test_cli_exclude_shown_in_text_and_markdown_reports(
     md_out = capsys.readouterr().out
     assert code_md == 0
     assert "| Excluded Paths | 1 (`samples/**`) |" in md_out
+
+
+def test_cli_ui_rejects_out_of_range_port(capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(["ui", "--port", "70000", "--no-open"])
+    captured = capsys.readouterr()
+    assert code == 2
+    assert "Error:" in captured.err
+
+
+def test_cli_ui_dispatches_arguments_to_server(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured_kwargs: dict[str, object] = {}
+
+    def fake_run_ui_server(
+        *, port: int = 0, open_browser: bool = True, initial_path: str | None = None
+    ) -> int:
+        captured_kwargs["port"] = port
+        captured_kwargs["open_browser"] = open_browser
+        captured_kwargs["initial_path"] = initial_path
+        return 0
+
+    monkeypatch.setattr("crossagent_guard.cli.run_ui_server", fake_run_ui_server)
+    code = main(["ui", "--port", "8765", "--no-open", str(CLEAN_SAMPLE)])
+    assert code == 0
+    assert captured_kwargs == {
+        "port": 8765,
+        "open_browser": False,
+        "initial_path": str(CLEAN_SAMPLE),
+    }

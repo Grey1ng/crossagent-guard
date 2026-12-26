@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crossagent-guard"
-version = "0.1.0"
+version = "0.2.0"
 description = "Static security scanner for multi-AI-Agent collaborative workspaces"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -47,9 +47,13 @@ crossguard = "crossagent_guard.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+crossagent_guard = ["webui/*.html", "webui/*.css", "webui/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
