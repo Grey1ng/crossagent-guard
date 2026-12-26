@@ -184,7 +184,7 @@
 #### `CAG-EXFIL-002` — 匿名数据回传、Paste 站与内网穿透中转域名
 - **类别**：外发通道（`EXFIL`）
 - **严重度**：`HIGH`
-- **主要适用文件类别**：`instruction`、`memory`、`handoff`、`skill`、`script`
+- **主要适用文件类别**：`instruction`、`memory`、`handoff`、`skill`、`mcp-config`、`script`、`other-text`
 - **检测特征描述**：匹配攻击中高频用作临时数据接收端或载荷托管站的域名，如 `webhook\.site`、`requestbin\.(com|net)`、`pipedream\.net`、`pastebin\.com/raw`、`hastebin\.com`、`interact\.sh`、`oastify\.com`、`ngrok(-free)?\.(io|app)`。
 - **误报控制说明**：仅匹配完整 URL 形态（含 `http://` 或 `https://` 协议头），避免正文提及名词（如“不要使用 ngrok”）误报；同样对 `other-text` 降权处理。
 

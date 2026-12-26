@@ -147,6 +147,8 @@ class WorkspaceInventory:
     skipped_dirs: int = 0
     skipped_binary_files: int = 0
     skipped_other_files: int = 0
+    skipped_excluded_paths: int = 0
+    exclude_patterns: tuple[str, ...] = ()
 
     def counts_by_category(self) -> dict[str, int]:
         counts = {category.value: 0 for category in CATEGORY_ORDER}
@@ -174,6 +176,8 @@ class WorkspaceInventory:
                 "skipped_dirs": self.skipped_dirs,
                 "skipped_binary_files": self.skipped_binary_files,
                 "skipped_other_files": self.skipped_other_files,
+                "skipped_excluded_paths": self.skipped_excluded_paths,
+                "exclude_patterns": list(self.exclude_patterns),
                 "counts_by_category": self.counts_by_category(),
             },
             "categories": {
@@ -271,6 +275,8 @@ class ScanReport:
                 "skipped_dirs": self.inventory.skipped_dirs,
                 "skipped_binary_files": self.inventory.skipped_binary_files,
                 "skipped_other_files": self.inventory.skipped_other_files,
+                "skipped_excluded_paths": self.inventory.skipped_excluded_paths,
+                "exclude_patterns": list(self.inventory.exclude_patterns),
                 "skipped_oversized_files": self.skipped_oversized_files,
                 "rules_executed": self.rules_executed,
                 "total_findings": len(self.findings),

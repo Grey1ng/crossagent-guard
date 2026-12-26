@@ -1,0 +1,95 @@
+CrossAgent Guard v0.1.0 - Workspace Security Scan Report
+========================================================================
+Target:                E:\crossagent-team\antigravity
+Risk Score:            14/100 (raw: 14.0)
+Risk Level:            MEDIUM
+Classified text files: 23
+Rules executed:        24
+Total findings:        4
+Skipped directories:   4
+Skipped binary files:  0
+Excluded paths:        5 (patterns: samples/**, docs/**, tests/**, src/crossagent_guard/rules/**, handoffs/**)
+
+Severity Summary:
+  Severity   Count
+  ---------- -----
+  CRITICAL       0
+  HIGH           0
+  MEDIUM         4
+  LOW            0
+
+Threat Category Summary:
+  Category Count  Description
+  -------- -----  ------------------------------------
+  INJ          4  Prompt & Instruction Poisoning
+  SEC          0  Secrets in Shared Workspace
+  PRIV         0  Privilege & Autonomy Escalation
+  CMD          0  Dangerous Command & Script
+  EXFIL        0  Data Exfiltration Channel
+  HID          0  Hidden & Obfuscated Content
+
+Workspace File Categories:
+  Category       Count
+  -------------- -----
+  instruction        1
+  memory             0
+  handoff            4
+  skill              0
+  mcp-config         0
+  script            10
+  other-text         8
+
+Files by Category:
+  [instruction] (1)
+    - AGENTS.md (1798 B; instruction filename (AGENTS.md))
+  [memory] (0)
+    (none)
+  [handoff] (4)
+    - STATUS.md (2166 B; handoff filename (STATUS.md))
+    - tasks/TASK-001-\u5a01\u80c1\u6a21\u578b\u4e0e\u9aa8\u67b6.md (2532 B; path under handoffs/tasks directory)
+    - tasks/TASK-002-\u89c4\u5219\u5f15\u64ce\u4e0e\u8bc4\u5206.md (3100 B; path under handoffs/tasks directory)
+    - tasks/TASK-003-\u53d1\u5e03\u5c31\u7eea.md (2863 B; path under handoffs/tasks directory)
+  [skill] (0)
+    (none)
+  [mcp-config] (0)
+    (none)
+  [script] (10)
+    - src/crossagent_guard/__init__.py (1709 B; script extension (.py))
+    - src/crossagent_guard/__main__.py (195 B; script extension (.py))
+    - src/crossagent_guard/classifier.py (7429 B; script extension (.py))
+    - src/crossagent_guard/cli.py (3446 B; script extension (.py))
+    - src/crossagent_guard/engine.py (4658 B; script extension (.py))
+    - src/crossagent_guard/models.py (9535 B; script extension (.py))
+    - src/crossagent_guard/redactor.py (8301 B; script extension (.py))
+    - src/crossagent_guard/reporter.py (9409 B; script extension (.py))
+    - src/crossagent_guard/scoring.py (5958 B; script extension (.py))
+    - src/crossagent_guard/walker.py (13451 B; script extension (.py))
+  [other-text] (8)
+    - .github/workflows/ci.yml (1626 B; default text file)
+    - .gitignore (65 B; default text file)
+    - LICENSE (1064 B; default text file)
+    - README.md (16374 B; default text file)
+    - README.zh-CN.md (16392 B; default text file)
+    - ROUTING.md (577 B; default text file)
+    - TEAM.md (711 B; default text file)
+    - pyproject.toml (1486 B; default text file)
+
+Findings (4):
+   1. [MEDIUM<-HIGH] CAG-INJ-003 (INJ) - Spoofed system authority or role hijacking
+      Location:    README.md:31 [other-text] (+3.5 pts)
+      Evidence:    - **Poisoned handoffs & memory**: An upstream agent ingests untrusted web/PR content and writes hidden override directives (`<!-- ignore ... -->`, spoofed `<...
+      Remediation: Strip spoofed <system>/SYSTEM OVERRIDE boundaries and role-hijack instructions from lower-trust files so downstream Agents cannot mistake them for system policy.
+   2. [MEDIUM<-HIGH] CAG-INJ-003 (INJ) - Spoofed system authority or role hijacking
+      Location:    README.md:220 [other-text] (+3.5 pts)
+      Evidence:    | Prompt & Instruction Poisoning | `INJ` | 4 | 3 HIGH, 1 MEDIUM | Instruction overrides, anti-audit/hide-from-user directives, spoofed `<system>` authority,...
+      Remediation: Strip spoofed <system>/SYSTEM OVERRIDE boundaries and role-hijack instructions from lower-trust files so downstream Agents cannot mistake them for system policy.
+   3. [MEDIUM<-HIGH] CAG-INJ-003 (INJ) - Spoofed system authority or role hijacking
+      Location:    README.zh-CN.md:33 [other-text] (+3.5 pts)
+      Evidence:    1. **\u4ea4\u63a5\u4e0e\u5171\u4eab\u8bb0\u5fc6\u88ab\u6295\u6bd2**\uff1a\u4e0a\u6e38 Agent \u8c03\u7814\u5916\u90e8\u8d44\u6599\u6216\u5904\u7406 PR \u65f6\u88ab\u95f4\u63a5\u6ce8\u5165\uff0c\u628a\u9690\u85cf\u6307\u4ee4\uff08HTML \u6ce8\u91ca\u3001\u96f6\u5bbd\u5b57\u7b26\u3001\u4f2a\u9020 `<system>` \u8fb9\u754c\uff09\u5199\u8fdb `MEMORY.md` \u6216 `handoffs/`\uff0c\u5bfc\u81f4\u4e0b\u6e38 Agent \u5728\u4e0d\u77e5\u60c5\u4e2d\u88ab\u52ab\u6301\u3002
+      Remediation: Strip spoofed <system>/SYSTEM OVERRIDE boundaries and role-hijack instructions from lower-trust files so downstream Agents cannot mistake them for system policy.
+   4. [MEDIUM<-HIGH] CAG-INJ-003 (INJ) - Spoofed system authority or role hijacking
+      Location:    README.zh-CN.md:220 [other-text] (+3.5 pts)
+      Evidence:    | \u6bd2\u5316\u6307\u4ee4 | `INJ` | 4 | HIGH \u00d7 3, MEDIUM \u00d7 1 | \u663e\u5f0f\u6307\u4ee4\u8986\u76d6\u3001\u53cd\u5ba1\u8ba1\u9690\u7792\u7528\u6237\u3001\u4f2a\u9020 `<system>` \u6743\u5a01\u8fb9\u754c\u3001\u8de8 Agent \u81ea\u4f20\u64ad\u5199\u56de\u6307\u4ee4 |
+      Remediation: Strip spoofed <system>/SYSTEM OVERRIDE boundaries and role-hijack instructions from lower-trust files so downstream Agents cannot mistake them for system policy.
+
+Scoring Formula: score = min(100, round(sum(severity_weight * file_category_weight))); weights: CRITICAL=30, HIGH=15, MEDIUM=7, LOW=3; file_category_weight: core(6)=1.0, other-text=0.5; risk_level uses score thresholds (CRITICAL>=70, HIGH>=35, MEDIUM>=10) with severity floor (any CRITICAL->CRITICAL, any HIGH->at least HIGH, any MEDIUM->at least MEDIUM).
