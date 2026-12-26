@@ -68,6 +68,11 @@ def format_text_report(report: ScanReport) -> str:
     ]
     if inv.skipped_other_files:
         lines.append(f"Skipped other files:   {inv.skipped_other_files}")
+    if inv.exclude_patterns:
+        lines.append(
+            f"Excluded paths:        {inv.skipped_excluded_paths} "
+            f"(patterns: {', '.join(_ascii_safe(p) for p in inv.exclude_patterns)})"
+        )
     if report.skipped_oversized_files:
         lines.append(f"Skipped oversized:     {report.skipped_oversized_files}")
 
@@ -161,12 +166,21 @@ def format_markdown_report(report: ScanReport) -> str:
         f"| Classified Text Files | {len(inv.files)} |",
         f"| Rules Executed | {report.rules_executed} |",
         f"| Total Findings | {len(report.findings)} |",
-        "",
-        "## Severity Breakdown",
-        "",
-        "| Severity | Count |",
-        "|---|---:|",
     ]
+    if inv.exclude_patterns:
+        patterns_md = ", ".join(_format_md_code_cell(p) for p in inv.exclude_patterns)
+        lines.append(
+            f"| Excluded Paths | {inv.skipped_excluded_paths} ({patterns_md}) |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Severity Breakdown",
+            "",
+            "| Severity | Count |",
+            "|---|---:|",
+        ]
+    )
     for sev in SEVERITY_ORDER:
         lines.append(f"| `{sev.value}` | {summary.counts_by_severity[sev.value]} |")
 

@@ -6,8 +6,41 @@ build-backend = "setuptools.build_meta"
 name = "crossagent-guard"
 version = "0.1.0"
 description = "Static security scanner for multi-AI-Agent collaborative workspaces"
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
+authors = [
+  { name = "Grey1ng" },
+]
+keywords = [
+  "ai-security",
+  "agent-security",
+  "prompt-injection",
+  "static-analysis",
+  "mcp",
+  "multi-agent",
+  "devsecops",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Grey1ng/crossagent-guard"
+Repository = "https://github.com/Grey1ng/crossagent-guard"
+Issues = "https://github.com/Grey1ng/crossagent-guard/issues"
 
 [project.scripts]
 crossguard = "crossagent_guard.cli:main"

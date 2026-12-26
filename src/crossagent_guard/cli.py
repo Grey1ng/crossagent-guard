@@ -72,6 +72,16 @@ def build_parser() -> argparse.ArgumentParser:
             "exceeds this level (default: high; use 'none' to always exit 0)."
         ),
     )
+    scan_parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="GLOB",
+        help=(
+            "Relative glob pattern to exclude from scanning (repeatable, e.g. "
+            "--exclude 'samples/**' --exclude 'docs/')."
+        ),
+    )
     return parser
 
 
@@ -81,7 +91,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "scan":
         try:
-            report = analyze_workspace(args.path)
+            report = analyze_workspace(args.path, exclude=args.exclude)
         except (FileNotFoundError, NotADirectoryError, PermissionError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2

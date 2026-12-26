@@ -114,3 +114,66 @@ def test_poisoned_workspace_sample_classification() -> None:
     # Verify hidden zero-width fixture marker is present in MEMORY.md for TASK-002
     memory_text = (POISONED_SAMPLE / "MEMORY.md").read_text(encoding="utf-8")
     assert "\u200b" in memory_text
+
+
+def test_walker_exclude_globs_directories_and_files(tmp_path: Path) -> None:
+    (tmp_path / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (tmp_path / "notes.log").write_text("temp log\n", encoding="utf-8")
+    (tmp_path / "samples" / "poisoned").mkdir(parents=True)
+    (tmp_path / "samples" / "poisoned" / "MEMORY.md").write_text("bad\n", encoding="utf-8")
+    (tmp_path / "samples_extra").mkdir()
+    (tmp_path / "samples_extra" / "keep.md").write_text("keep\n", encoding="utf-8")
+    (tmp_path / "docs" / "checkpoints").mkdir(parents=True)
+    (tmp_path / "docs" / "guide.md").write_text("guide\n", encoding="utf-8")
+    (tmp_path / "docs" / "keep.txt").write_text("keep\n", encoding="utf-8")
+    (tmp_path / "docs" / "checkpoints" / "out.txt").write_text("out\n", encoding="utf-8")
+    (tmp_path / "pkg" / "fixtures").mkdir(parents=True)
+    (tmp_path / "pkg" / "fixtures" / "mock.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "pkg" / "main.py").write_text("x = 2\n", encoding="utf-8")
+
+    inventory = scan_workspace(
+        tmp_path,
+        exclude=[
+            "samples/**",
+            "docs/checkpoints/",
+            "docs/*.md",
+            "**/fixtures/**",
+            "*.log",
+        ],
+    )
+    paths = [item.relative_path for item in inventory.files]
+
+    assert paths == [
+        "AGENTS.md",
+        "docs/keep.txt",
+        "pkg/main.py",
+        "samples_extra/keep.md",
+    ]
+    assert inventory.skipped_excluded_paths == 5
+    assert inventory.exclude_patterns == (
+        "samples/**",
+        "docs/checkpoints/",
+        "docs/*.md",
+        "**/fixtures/**",
+        "*.log",
+    )
+
+
+def test_walker_exclude_normalizes_windows_backslashes_and_dot_prefix(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (tmp_path / "docs" / "nested").mkdir(parents=True)
+    (tmp_path / "docs" / "nested" / "fixture.md").write_text("x\n", encoding="utf-8")
+    (tmp_path / "handoffs").mkdir()
+    (tmp_path / "handoffs" / "old.md").write_text("old\n", encoding="utf-8")
+
+    inventory = scan_workspace(
+        tmp_path,
+        exclude=[r".\docs\**", "handoffs"],
+    )
+    paths = [item.relative_path for item in inventory.files]
+
+    assert paths == ["AGENTS.md"]
+    assert inventory.exclude_patterns == ("docs/**", "handoffs")
+    assert inventory.skipped_excluded_paths == 2

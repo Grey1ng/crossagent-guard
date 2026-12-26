@@ -107,9 +107,14 @@ class RuleEngine:
             skipped_oversized_files=skipped_oversized,
         )
 
-    def scan_path(self, target_path: str | Path) -> ScanReport:
+    def scan_path(
+        self,
+        target_path: str | Path,
+        *,
+        exclude: Sequence[str] | None = None,
+    ) -> ScanReport:
         """Walk, classify, scan, redact, and score ``target_path``."""
-        inventory = scan_workspace(target_path)
+        inventory = scan_workspace(target_path, exclude=exclude)
         return self.scan_inventory(inventory)
 
 
@@ -117,7 +122,8 @@ def analyze_workspace(
     target_path: str | Path,
     *,
     rules: Sequence[RuleSpec] = ALL_RULES,
+    exclude: Sequence[str] | None = None,
 ) -> ScanReport:
     """Convenience function to run a full static security scan on a directory."""
     engine = RuleEngine(rules=rules)
-    return engine.scan_path(target_path)
+    return engine.scan_path(target_path, exclude=exclude)
